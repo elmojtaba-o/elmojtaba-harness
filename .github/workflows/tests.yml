@@ -1,0 +1,20 @@
+name: Harness tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  regression:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.10'
+      - run: python3 -m unittest discover -s tests/harness -v
+      - run: python3 -m unittest discover -s tests/installer -v
+      - run: /bin/bash -n scripts/odoo-agent-up.sh scripts/odoo-agent-down.sh scripts/odoo-agent-common.sh scripts/odoo-agent-template.sh scripts/odoo-agent-evidence.sh

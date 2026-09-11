@@ -1,0 +1,15 @@
+{
+  "name": "elmojtaba-harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local agent-led Odoo issue isolation and verifiable browser evidence",
+  "license": "MIT",
+  "scripts": {
+    "test": "playwright test",
+    "test:harness": "python3 -m unittest discover -s tests/harness -v",
+    "test:installer": "python3 -m unittest discover -s tests/installer -v"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

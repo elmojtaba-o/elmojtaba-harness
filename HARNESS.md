@@ -1,0 +1,27 @@
+# Using the installed harness
+
+Read `skills/elmojtaba-harness/SKILL.md` with your coding agent. Planning,
+execution and review skills are included; external skill packages are optional.
+The upstream setup guide is https://github.com/elmojtaba-o/elmojtaba-harness.
+
+1. Copy `scripts/odoo-agent-config.example.sh` to a trusted user configuration
+   file (`~/.config/odoo-agent/config.sh` by default) and set your paths.
+2. Select a sanitized, neutralized template. Never use an active production
+   database as the template: cloning terminates its sessions.
+3. To select installed versions, configure `versions/17.0.sh` beside the user
+   config using `scripts/odoo-agent-version.example.sh`. Only 17.0 is tested.
+4. Commit these installed scripts, skills and test scaffold to the branch new
+   issue worktrees should use. Set `ODOO_BASE_REF` if it is not `origin/main`.
+5. Plan a GitHub issue with explicit acceptance criteria, then start it with
+   `scripts/odoo-agent-up.sh <issue> <slug> --odoo-version 17`.
+6. Use the printed worktree. Run `npm ci` there and install a Playwright browser,
+   or set `ODOO_BROWSER_CHANNEL=chrome` for an installed Chrome. The sample test
+   only proves login; add your own behavior tests.
+7. Commit code/specs, record evidence, verify it, and suspend the runtime:
+   `scripts/odoo-agent-evidence.sh <issue> tests/harness-login.spec.ts`,
+   `scripts/odoo-agent-evidence.sh <issue> --verify`, then
+   `scripts/odoo-agent-down.sh <issue> --keep-worktree`.
+
+The harness never automatically merges PRs. Publishing requires authorization.
+Existing repository rules remain authoritative; this installer does not replace
+AGENTS.md or configure global credentials. It does not install or migrate Odoo.

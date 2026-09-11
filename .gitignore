@@ -1,0 +1,10 @@
+node_modules/
+__pycache__/
+*.pyc
+evidence/
+.agent-*
+test-results/
+playwright-report/
+.env
+.env.*
+config.local.sh
