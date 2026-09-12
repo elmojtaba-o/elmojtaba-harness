@@ -1,39 +1,36 @@
-# Verification
+# Verification — general edition
 
-## Release verification (2026-09-11)
+## Local checks
 
-A clean local clone passed `npm ci` with the pinned Playwright 1.63.0 dependency,
-23 harness tests, four installer tests, and all six real Odoo 17.0 integration
-checks (including one actual browser test). Generated databases and worktrees
-were removed and the clean checkout had no tracked modifications. The installer
-notice-copy change was additionally checked with its full four-test suite.
+The general edition has 16 automated tests using real temporary Git repositories
+and real Python subprocesses. They exercise installation, worktree creation,
+passing and failing commands, timeout handling, dirty-tree refusal, stale evidence,
+workspace separation, literal argument passing and preservation of existing files.
 
-## Automated regression coverage
+An end-to-end case installs the harness into a new repository, adds a small
+Python product with behavior tests, commits the project, and records and verifies
+its acceptance run through the installed runner. No mock database, Odoo runtime,
+network service or model subscription is involved.
 
-The harness suite contains 23 tests using actual shell scripts and Git worktrees
-with fake database, Odoo, HTTP and video commands. Coverage includes:
+Run the suite with:
 
-- Keep/resume/final cleanup, failure recovery and readiness failure.
-- Preserving user edits and refusing implicit force or conflicting ports.
-- Version/profile selection, runtime/template mismatches and retained identity.
-- Experimental-version opt-in, account preservation and event-port detection.
-- Invalidating old evidence, checking clean commits and video hashes.
+```bash
+python3 -m unittest discover -s tests -v
+```
 
-The installer suite contains four tests for repeatable installation, conflict
-preflight, existing instructions and destination links/non-directory parents.
-These tests do not require PostgreSQL or an AI account.
+GitHub Actions runs the same suite on Linux and macOS. Consult the relevant
+branch's Actions result for the current published commit.
 
-## Real integration
+## Boundaries
 
-Odoo 17.0 Community on macOS was tested with a generated empty `base` + `web`
-template, never a copy of a company database. The integration runner checks actual
-startup, browser login and evidence verification, suspension, resume/login, and
-final database/worktree cleanup. The generated template is then removed.
+- This validates harness mechanics and one small Python integration, not every
+  possible stack, complex product or model's planning quality.
+- Product planning is a skill-guided process, not an independently evaluated AI
+  decision service. The product owner and agent must review requirements and coverage.
+- Command success is local evidence, not a cryptographic attestation. It does
+  not validate screenshots, videos, mutable external services or ignored files.
+- The general runner creates Git worktrees only. Runtime provisioning, databases,
+  ports and service cleanup belong to the selected project's tools.
+- Native Windows is not validated. CI targets Linux and macOS with Python 3.10.
 
-Only 17.0 has real integration coverage. Mocked 16/18 version-selection scenarios
-do not establish framework or addon compatibility. Native Windows and production
-business workflows are not tested. Linux/macOS regression CI is configured; check
-the repository's Actions page for actual run status.
-
-Recordings and runtime logs are retained locally by the operator, not published
-in this repository. See SETUP.md for the opt-in integration command.
+The specialized Odoo edition has a separate verification report on its own branch.

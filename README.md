@@ -1,111 +1,64 @@
-# elmojtaba-harness
+# elmojtaba-harness · General edition
 
-An agent-led workflow for planned GitHub issues in **isolated local Odoo
-instances**. Each issue gets its own Git worktree, database and ports. Passing
-browser evidence is tied to the tested commit and verified before review.
+**From product specifications to verified software — with the stack chosen for
+the product.**
 
-**Tested with Odoo 17.0 Community.** Other configured stable major versions are
-experimental and require explicit opt-in. This tool selects installations; it
-does not download Odoo, migrate databases or port your addons.
+A product owner can start with a problem and requirements, without choosing a
+language or framework. The workflow turns those requirements into acceptance
+criteria, a documented technology decision, working delivery slices and review
+evidence. It also fits existing projects and already selected stacks.
 
-[العربية](README.ar.md) · [Detailed setup](SETUP.md) · [License](LICENSE)
+[العربية](README.ar.md) · [Setup & commands](HARNESS.md) · [Odoo edition](https://github.com/elmojtaba-o/elmojtaba-harness/tree/odoo) · [MIT license](LICENSE)
 
-## Workflow
+## Delivery workflow
 
-```mermaid
-flowchart LR
-  Plan[Agree on issue plan] --> Isolate[Create isolated environment]
-  Isolate --> Test[Reproduce and test]
-  Test --> Implement[Implement and review]
-  Implement --> Evidence[Record and verify evidence]
-  Evidence --> Human[Human PR review]
-  Human --> Suspend[Suspend or clean up]
-```
+![Delivery workflow: define, prepare, implement, review](docs/workflow.svg)
 
-An unresolved requirement returns to planning. The workflow never automatically
-merges a pull request. Publication requires the user's authorization.
+Stages describe the work, not mandatory approval meetings. The agent uses known
+requirements, proceeds on reasonable reversible decisions, and asks about
+material business ambiguities. Publishing and deployment require authorization.
 
-## Install in your addon repository
+## What is included
 
-```bash
-git clone https://github.com/elmojtaba-o/elmojtaba-harness.git
-python3 elmojtaba-harness/scripts/install.py --target /absolute/path/to/your-addons
-```
+| Layer | Responsibility |
+| --- | --- |
+| Product workflow | Brief, acceptance criteria, technology decision and delivery plan |
+| Four portable skills | Coordinate, plan, execute and review product work |
+| Git isolation | Create a task branch and separate checkout from current HEAD |
+| Project-defined checks | Run your toolchain's commands with explicit time limits |
+| Local evidence | Match successful checks to a clean commit and configuration |
 
-The installer copies scripts, four workflow skills and a minimal Playwright
-scaffold, plus separate harness license/dependency notices. It does not replace `AGENTS.md`, modify global settings, install tools,
-commit or push. Conflicting files cause a preflight failure before any copying.
-For an existing JS/test setup, use `--skip-test-scaffold` and merge the package's
-Playwright configuration/dependency into your own setup manually.
+The core uses Python's standard library and Git. It does not require a web app,
+JavaScript, Odoo, a database, a browser or a particular coding-agent subscription.
+Your chosen product may need additional tools. The harness does not install a
+stack or provision hosting automatically.
 
-Read the installed `HARNESS.md`, then commit the installed files to the base
-branch from which your issue worktrees will be created.
-
-## Configure and run
-
-Prepare a **sanitized, neutralized test template**, separate from production.
-The clone operation terminates connections to that template. No Odoo database
-or credentials are supplied by this package.
-
-Copy `scripts/odoo-agent-config.example.sh` to
-`~/.config/odoo-agent/config.sh` and edit the paths. Required tools: Bash, Git,
-Python, PostgreSQL clients, curl/lsof/ps, Node/npm and an installed Odoo runtime.
-FFmpeg is needed for multiple video clips. GitHub operations require an
-authenticated `gh` CLI. See [SETUP.md](SETUP.md) for exact requirements.
-
-From the configured addon repository:
+## Get started
 
 ```bash
-scripts/odoo-agent-template.sh set your_test_template --odoo-version 17
-scripts/odoo-agent-up.sh 7 example-fix --odoo-version 17
+git clone --branch general-purpose https://github.com/elmojtaba-o/elmojtaba-harness.git
+git init my-product
+python3 elmojtaba-harness/scripts/install.py --target ./my-product
 ```
 
-Use the printed worktree, install its test dependencies with `npm ci`, and
-install a browser with `npx playwright install chromium` (or configure an
-installed Chrome). Write and commit your implementation and acceptance spec.
+Give your coding agent the specifications and the installed product-harness skill.
+Complete the brief together. If no stack is chosen, the agent evaluates the
+requirements and records an appropriate choice before implementation.
 
-```bash
-scripts/odoo-agent-evidence.sh 7 tests/harness-login.spec.ts
-scripts/odoo-agent-evidence.sh 7 --verify
-scripts/odoo-agent-down.sh 7 --keep-worktree
-```
+The installer preserves existing files and agent rules. Conflicts stop copying
+during preflight. It copies no package manifest, runtime or credentials. Add real
+checks to `harness.json`, then follow [the command guide](HARNESS.md).
 
-The sample spec checks login only. Your feature or bug needs its own assertions.
-`up` with the same issue and slug resumes the retained checkout with a fresh DB.
-After review/merge, `down 7` performs final cleanup; it preserves uncommitted or
-unpushed work and never silently escalates to force.
+## Editions and verification
 
-## Multiple Odoo installations
+| Branch | Purpose |
+| --- | --- |
+| `general-purpose` | Technology-neutral product workflow and command runner |
+| `odoo` | Odoo runtime, database isolation and browser evidence workflow |
 
-Put a trusted profile at `~/.config/odoo-agent/versions/17.0.sh`, based on
-`scripts/odoo-agent-version.example.sh`. Each profile explicitly selects the
-Odoo binary, Python interpreter, addon paths and template. Then:
+Both editions are independent branches in this repository. The default branch
+may still show the earlier Odoo release; select the edition explicitly.
 
-```bash
-scripts/odoo-agent-up.sh 12 another-fix --odoo-version 18
-```
-
-For a non-17 profile, this requires `ODOO_ALLOW_UNTESTED=1` and
-`ODOO_ACCOUNT_MODE=preserve`. Account reset is validated only on 17.0. The
-harness checks the actual runtime and template versions before allocation and
-saves their identity for resume. Matching versions do not establish addon
-compatibility. [Full version-selection contract](SETUP.md#select-an-installed-odoo-version).
-
-## Tests and limits
-
-```bash
-python3 -m unittest discover -s tests/harness -v
-python3 -m unittest discover -s tests/installer -v
-```
-
-Regression tests use real Git worktrees with fake Odoo/PostgreSQL/video tools.
-The opt-in [integration runner](tests/harness/run_odoo_integration.py) creates a
-new empty Odoo database, tests browser login/evidence and retain/resume/cleanup,
-and removes the generated resources. It never accepts an existing database as
-its template input. See [verification details](VERIFICATION.md).
-
-macOS and Linux are the intended hosts. No native Windows support, production
-business-flow certification, background queue daemon, or Odoo source is included.
-
-MIT for this package; externally installed dependencies keep their own licenses.
-See [THIRD_PARTY.md](THIRD_PARTY.md).
+Run `python3 -m unittest discover -s tests -v` to test the general edition.
+See [verification scope](VERIFICATION.md). Stack-neutral describes configuration,
+not a claim that every software platform has been integration-tested.

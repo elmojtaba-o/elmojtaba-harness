@@ -1,4 +1,4 @@
-# Dependencies and licensing
+# Dependencies and licensing — general edition
 
 The MIT license applies to this repository's harness code, tests and documents.
 No third-party skill text or implementation is vendored. The workflow skills in
@@ -6,16 +6,13 @@ No third-party skill text or implementation is vendored. The workflow skills in
 
 Install dependencies separately under their respective licenses:
 
-- Odoo and any Enterprise or third-party addons: supplied by the operator. Their
-  licenses are not changed or granted by this repository. No Odoo source,
-  business addons, database dump or filestore is included.
-- PostgreSQL, Git, Python, Bash, Node.js/npm, curl, lsof and FFmpeg: external tools,
-  not redistributed here.
-- `@playwright/test` and its dependencies: installed by npm; see the dependency
-  packages' license notices. `package-lock.json` records the resolved versions.
+- Git and Python: external prerequisites, not redistributed here. The core
+  runner and installer use only Python's standard library.
+- Product-specific languages, frameworks, test tools, browsers, databases and
+  hosting services: selected and installed separately under their own licenses.
 - GitHub CLI and any chosen coding-agent CLI: separate installation and account
   authorization are required. No tokens, credentials or paid subscriptions are
   bundled.
 
-The integration test can use a separately installed Chrome browser. Browser
-binaries and recordings are not part of the published source package.
+No product runtime, database, browser, recording or third-party skill text is
+included. The specialized edition is maintained separately on the `odoo` branch.
