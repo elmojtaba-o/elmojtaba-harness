@@ -1,26 +1,19 @@
-# elmojtaba-harness
+# elmojtaba-harness · Odoo edition
 
 An agent-led workflow for planned GitHub issues in **isolated local Odoo
 instances**. Each issue gets its own Git worktree, database and ports. Passing
 browser evidence is tied to the tested commit and verified before review.
 
-**Tested with Odoo 17.0 Community.** Other configured stable major versions are
-experimental and require explicit opt-in. This tool selects installations; it
-does not download Odoo, migrate databases or port your addons.
+Configure the installed Odoo version for each task. The harness checks runtime
+and template versions before allocating resources. It selects installations;
+it does not download Odoo, migrate databases or port addons. See the
+[compatibility section](#compatibility) for the actual validation scope.
 
-[العربية](README.ar.md) · [Detailed setup](SETUP.md) · [License](LICENSE)
+[العربية](README.ar.md) · [Detailed setup](SETUP.md) · [General edition](https://github.com/elmojtaba-o/elmojtaba-harness/tree/general-purpose) · [License](LICENSE)
 
 ## Workflow
 
-```mermaid
-flowchart LR
-  Plan[Agree on issue plan] --> Isolate[Create isolated environment]
-  Isolate --> Test[Reproduce and test]
-  Test --> Implement[Implement and review]
-  Implement --> Evidence[Record and verify evidence]
-  Evidence --> Human[Human PR review]
-  Human --> Suspend[Suspend or clean up]
-```
+![Delivery workflow: define, prepare, implement, review](docs/workflow.svg)
 
 An unresolved requirement returns to planning. The workflow never automatically
 merges a pull request. Publication requires the user's authorization.
@@ -28,7 +21,7 @@ merges a pull request. Publication requires the user's authorization.
 ## Install in your addon repository
 
 ```bash
-git clone https://github.com/elmojtaba-o/elmojtaba-harness.git
+git clone --branch odoo https://github.com/elmojtaba-o/elmojtaba-harness.git
 python3 elmojtaba-harness/scripts/install.py --target /absolute/path/to/your-addons
 ```
 
@@ -90,6 +83,14 @@ For a non-17 profile, this requires `ODOO_ALLOW_UNTESTED=1` and
 harness checks the actual runtime and template versions before allocation and
 saves their identity for resume. Matching versions do not establish addon
 compatibility. [Full version-selection contract](SETUP.md#select-an-installed-odoo-version).
+
+## Compatibility
+
+Odoo 17.0 Community is the version validated through real integration tests.
+Other configured stable major versions remain experimental and require explicit
+opt-in. Runtime selection does not certify framework or custom-addon compatibility.
+The edition is not restricted by its name to one Odoo release, but it does not
+claim untested releases are supported.
 
 ## Tests and limits
 

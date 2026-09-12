@@ -1,13 +1,19 @@
-# elmojtaba-harness
+# Elmojtaba Harness — نسخة أودو
 
 أدوات ومهارات لإدارة مهام برمجة Odoo محليًا: تخطيط المهمة، وإنشاء نسخة عمل
 وقاعدة اختبار منفصلتين، وتنفيذ التغيير، ثم تسجيل دليل نجاح وتسليمه للمراجعة.
 لا تدمج طلبات الدمج تلقائيًا.
 
+[النسخة العامة](https://github.com/elmojtaba-o/elmojtaba-harness/tree/general-purpose) · [English](README.md)
+
+## سير العمل
+
+![سير العمل: التعريف، التجهيز، التنفيذ، المراجعة](docs/workflow.ar.svg)
+
 ## التثبيت
 
 ```bash
-git clone https://github.com/elmojtaba-o/elmojtaba-harness.git
+git clone --branch odoo https://github.com/elmojtaba-o/elmojtaba-harness.git
 python3 elmojtaba-harness/scripts/install.py --target /absolute/path/to/your-addons
 ```
 
@@ -29,7 +35,10 @@ scripts/odoo-agent-up.sh 7 example-fix --odoo-version 17
 `~/.config/odoo-agent/versions/` باستخدام المثال المرفق. تُفحص نسخة البرنامج
 ونسخة القالب قبل إنشاء الموارد، ويُمنع الاستئناف بإصدار مختلف.
 
-**Odoo 17.0 هو الإصدار المختبر فعليًا.** الإصدارات الأخرى تجريبية وتتطلب
+## التوافق وحدود التحقق
+
+النسخة مخصصة لأودو مع اختيار الإصدار المثبت في إعداداتك.
+**Odoo 17.0 Community هو الإصدار المختبر فعليًا.** الإصدارات الأخرى تجريبية وتتطلب
 `ODOO_ALLOW_UNTESTED=1` مع `ODOO_ACCOUNT_MODE=preserve`. اختيار رقم إصدار لا
 يرحّل قواعد البيانات ولا يجعل إضافات مشروعك متوافقة معه تلقائيًا.
 
