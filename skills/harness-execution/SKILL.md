@@ -28,6 +28,31 @@ not a substitute for an approved plan. Do not expand scope silently.
    normal `down` can remove the checkout; never add `--force` merely to suppress
    a warning about uncommitted or unpushed work.
 
+## Fast mode
+
+Follow this instead of steps 1-6 when the task is in fast mode (see
+`../elmojtaba-harness/SKILL.md`).
+
+1. Run `scripts/odoo-agent-up.sh <issue> <slug> --fast`. It creates the branch
+   and worktree only: no database, filestore or server. Work in that worktree.
+2. Implement the change. Do not clone a database, start Odoo, run `-u`, run
+   tests in a database or record evidence, and do not use the template or the
+   user's development server as a substitute.
+3. Check statically what a database would have caught: `python3 -m py_compile`
+   on changed Python, XML well-formedness, every new file listed in the
+   manifest and `__init__`, manifest version bumped, every field, method, XML id,
+   group and view referenced by the change actually existing (read the inherited
+   views and models; grep search domains too), access rules for new models.
+   Unit tests may be written, but report them as written and not run.
+4. Commit on the issue branch. Read the fast section of
+   `../harness-review/SKILL.md`. Publish a PR only if authorized; its body must
+   begin with "Fast mode: not tested in a database" and list what was checked
+   statically and what a tester should try first.
+5. Run `scripts/odoo-agent-down.sh <issue> --keep-worktree`.
+
+To test later, run `up <issue> <slug>` without `--fast` and continue from step 2
+of the regular flow.
+
 When the plan leaves a consequential question unanswered, stop that issue,
 explain the gap and clean up its runtime. With GitHub write authorization, replace
 `planned` with `needs-planning`. An explicitly authorized queue can continue to

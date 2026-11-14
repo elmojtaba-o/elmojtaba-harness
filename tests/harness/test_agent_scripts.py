@@ -155,6 +155,27 @@ class Scripts(unittest.TestCase):
         self.assertFalse(self.state.exists())
         self.assertFalse(self.wt.exists())
 
+    def test_fast_mode_creates_checkout_only_and_promotes_to_regular(self):
+        (self.root / 'dbs' / 'fixture').unlink()
+        result = self.run_script('up', '7', 'probe', '--fast')
+        self.assertIn('mode fast', result.stdout)
+        self.assertTrue(self.wt.exists())
+        self.assertIn('MODE=fast', self.state.read_text())
+        self.assertIn('PHASE=suspended', self.state.read_text())
+        self.assertFalse((self.root / 'dbs' / 'fixture_i7').exists())
+        self.assertFalse((self.root / 'admin-reset').exists())
+        self.assertFalse((self.wt / '.agent-odoo.conf').exists())
+        self.run_script('up', '7', 'probe', '--fast')
+        result = self.run_script('evidence', '7', 'spec.ts', ok=False)
+        self.assertIn('fast-mode issue has no database', result.stderr)
+        (self.root / 'dbs' / 'fixture').touch()
+        self.run_script('up', '7', 'probe')
+        self.assertTrue((self.root / 'dbs' / 'fixture_i7').exists())
+        self.assertIn('MODE=regular', self.state.read_text())
+        self.run_script('down', '7', '--force')
+        self.assertFalse(self.state.exists())
+        self.assertFalse(self.wt.exists())
+
     def test_partial_creation_failure_cleans_database(self):
         result = self.run_script('up', '7', 'probe', ok=False, FAIL_ADMIN='1')
         self.assertNotEqual(result.returncode, 0)

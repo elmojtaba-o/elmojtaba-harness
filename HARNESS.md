@@ -22,6 +22,11 @@ The upstream setup guide is https://github.com/elmojtaba-o/elmojtaba-harness.
    `scripts/odoo-agent-evidence.sh <issue> --verify`, then
    `scripts/odoo-agent-down.sh <issue> --keep-worktree`.
 
+Fast mode: `scripts/odoo-agent-up.sh <issue> <slug> --fast` creates the branch
+and worktree only, with no database, server, tests or evidence. Changes made
+this way are untested and must be reported as such. Running `up` again without
+`--fast` promotes the issue to a regular instance.
+
 The harness never automatically merges PRs. Publishing requires authorization.
 Existing repository rules remain authoritative; this installer does not replace
 AGENTS.md or configure global credentials. It does not install or migrate Odoo.

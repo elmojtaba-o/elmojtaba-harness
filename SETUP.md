@@ -186,6 +186,20 @@ DB/filestore. It retains the checkout and state for logs, repair and retry. Read
 preserves recovery state and is reported. No unrelated listener is killed just
 because it occupies a port.
 
+## Fast mode
+
+```bash
+scripts/odoo-agent-up.sh 7 example-fix --fast
+```
+
+`--fast` creates the branch and worktree and nothing else: no template probe,
+database clone, filestore copy or server. The template name and Odoo runtime
+must still be configured, because they are recorded for a later regular run.
+The state is saved as suspended with `MODE=fast`; evidence recording is refused.
+Changes made this way are untested in a database and must be reported that way.
+Running `up 7 example-fix` without `--fast` promotes the issue to a regular
+instance on the same checkout. `down` behaves as usual.
+
 ## Resume or finish
 
 After `down --keep-worktree`, the state is **suspended**, not deleted. To resume:

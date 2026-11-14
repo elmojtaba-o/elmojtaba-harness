@@ -3,17 +3,19 @@
 set -euo pipefail
 source "$(cd "$(dirname "$0")" && pwd)/odoo-agent-common.sh"
 SELECTED_VERSION=''
+FAST=no
 POSITIONAL=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --odoo-version)
       [[ $# -ge 2 && -z "$SELECTED_VERSION" ]] || die 'supply --odoo-version once with a value'
       SELECTED_VERSION="$(normalize_version "$2")"; shift 2 ;;
+    --fast) FAST=yes; shift ;;
     --*) die "unknown option: $1" ;;
     *) POSITIONAL+=("$1"); shift ;;
   esac
 done
-[[ ${#POSITIONAL[@]} -eq 2 ]] || die "usage: $0 <issue-number> <slug> [--odoo-version 17]"
+[[ ${#POSITIONAL[@]} -eq 2 ]] || die "usage: $0 <issue-number> <slug> [--odoo-version 17] [--fast]"
 ISSUE="${POSITIONAL[0]}"; SLUG="${POSITIONAL[1]}"
 validate_issue "$ISSUE"
 [[ "$SLUG" =~ ^[a-z0-9][a-z0-9-]*$ ]] || die 'slug must be lowercase kebab-case'
@@ -53,7 +55,7 @@ else
   WORKTREE="${WORKTREE_ROOT}/issue-${ISSUE}"
   [[ ! -e "$WORKTREE" ]] || die "worktree exists without state: $WORKTREE; recover it manually"
   CONF="${WORKTREE}/.agent-odoo.conf"
-  PID=''; PHASE=creating; DB_CREATED=no; FS_CREATED=no; STARTED=''
+  PID=''; PHASE=creating; DB_CREATED=no; FS_CREATED=no; STARTED=''; MODE=regular
 fi
 # Probes only: no worktree, database, filestore or process has been created yet.
 [[ "$FILESTORE_ROOT" == /* && "${FILESTORE_ROOT##*/}" == filestore ]] || die 'selected profile must use an absolute filestore path ending in /filestore'
@@ -61,6 +63,25 @@ validate_runtime_version
 if [[ "$RESUMING" == yes && "$SAVED_RUNTIME_VERSION" != "$ODOO_RUNTIME_VERSION" ]]; then
   die "retained runtime changed from $SAVED_RUNTIME_VERSION to $ODOO_RUNTIME_VERSION"
 fi
+if [[ "$FAST" == yes ]]; then
+  # Fast mode: a checkout and branch only. No template probe, clone, filestore
+  # or server. The state is saved as suspended, so a later up without --fast
+  # promotes the same issue to a regular instance.
+  if [[ "$RESUMING" == no ]]; then
+    mkdir -p "$WORKTREE_ROOT"
+    git -C "$REPO_ROOT" fetch "$REMOTE" --quiet
+    if git -C "$REPO_ROOT" show-ref --verify --quiet "refs/heads/${BRANCH}"; then
+      git -C "$REPO_ROOT" worktree add "$WORKTREE" "$BRANCH"
+    else
+      git -C "$REPO_ROOT" worktree add -b "$BRANCH" "$WORKTREE" "$BASE_REF"
+    fi
+    MODE=fast; PHASE=suspended
+    save_state
+  fi
+  printf 'mode %s\nodoo %s\nissue %s\nbranch %s\nworktree %s\ndatabase none (not tested in a database)\n' "$MODE" "$ODOO_RUNTIME_VERSION" "$ISSUE" "$BRANCH" "$WORKTREE"
+  exit 0
+fi
+MODE=regular
 validate_template_version
 # Serialize simultaneous starts whose issue numbers share a port slot.
 SLOT_CANDIDATE="$STATE_ROOT/port-${HTTP_PORT}.lock"

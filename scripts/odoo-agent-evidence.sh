@@ -21,6 +21,7 @@ if [[ "$SPEC" == --verify ]]; then
 fi
 # Invalidate the old pair even if this attempt fails a preflight check.
 rm -f "$FINAL" "$META"
+[[ "$MODE" != fast ]] || die 'fast-mode issue has no database; run up without --fast before recording'
 [[ "$PHASE" == running ]] || die 'resume the issue instance before recording'
 command -v python3 >/dev/null || die 'python3 is required for evidence metadata'
 command -v npx >/dev/null || die 'install Node.js and the project Playwright dependencies'

@@ -16,6 +16,11 @@ Record:
 4. Expected modules, test fixtures and configured Odoo version.
 5. Explicit exclusions and unresolved decisions.
 
+In fast mode keep the plan short: what changes, what must stay unchanged, and
+numbered acceptance criteria, agreed in the conversation. Record the mode in the
+plan. The criteria are not waived; they are what a later regular run or the
+human tester checks.
+
 Split large work into independently reviewable issues. Obtain agreement on the
 plan before starting implementation. With permission to update GitHub, place the
 plan on the issue and add `planned`; otherwise deliver the plan locally. Never

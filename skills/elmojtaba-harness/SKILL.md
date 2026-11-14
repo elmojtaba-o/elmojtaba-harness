@@ -15,6 +15,24 @@ database, publish company data or authorize deployments.
 - To verify and resolve findings before handoff, read
   `../harness-review/SKILL.md`.
 
+## Modes
+
+Settle the mode before planning and state it in your first reply.
+
+- **Regular** (default): isolated worktree, cloned database and running Odoo.
+  Module upgrade, tests in the database, browser spec and verified evidence.
+- **Fast**: isolated worktree only. The change is written and checked statically;
+  nothing is installed, upgraded, run or recorded in a database.
+
+Use fast only when the user asks for it ("fast", "quick", "no DB test", "skip
+testing"). Never choose it yourself to save time, and never fall back to it
+because a regular run failed: report the failure instead. A fast change is
+**untested**; say so in every report, commit body and PR, and never describe it
+as passing or verified. If a fast task turns out to add or alter stored fields,
+write a migration, change security rules or touch existing data, say that it
+deserves a regular run and let the user decide. `up` without `--fast` on the
+same issue promotes it to regular with the work intact.
+
 Only Odoo 17.0 has been integration-tested. Use the configured `--odoo-version`
 for new instances. Experimental versions require explicit local configuration;
 never infer addon compatibility from a version number.

@@ -18,6 +18,11 @@ commit the updated code and spec, and re-record/verify the evidence. Check that
 any configured CI refers to the current commit. Avoid endless review loops:
 a repeated unresolved finding should return to the requester with the evidence.
 
+In fast mode, review the diff against the plan and repeat the static checks
+after any fix; there is no instance to upgrade and no evidence to refresh.
+Do not request or cite evidence. The handoff states that the change is untested
+in a database and names the riskiest untested behaviour.
+
 When GitHub publication is authorized, prepare the PR for the reviewer identified
 by `ODOO_REVIEW_ASSIGNEE`. Include remaining limitations and incomplete review
 coverage. Before ending, suspend the runtime with `down --keep-worktree`.
