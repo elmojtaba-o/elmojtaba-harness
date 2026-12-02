@@ -24,6 +24,8 @@ an agent session. See `skills/harness-planning` and `skills/harness-execution`.
   `npx playwright install chromium`. FFmpeg is required to join multiple clips.
 - An authenticated `gh` CLI with permission to read issues and create/review PRs
   for the agent-led stages. Local lifecycle scripts do not create PRs.
+- For the user guide PDF: the Playwright Chromium above (or `ODOO_BROWSER_CHANNEL`)
+  and network access to `fonts.googleapis.com` while rendering.
 - For optional delegated execution/review, install and authorize your preferred
   agent CLIs separately. The included workflow can also be driven by one agent.
   Missing independent review must be disclosed, not reported as agreement.
@@ -250,6 +252,26 @@ checks the current clean commit and video digest. A later commit or tampered
 video fails verification. The scripts do not upload evidence or enforce GitHub
 branch protection; the orchestrator must run this gate before sharing. A crash
 between publishing the two files leaves an unverifiable pair, not valid evidence.
+
+## User guide
+
+Each PR carries an end-user guide. The source is a local HTML file made from
+`scripts/odoo-agent-guide-template.html`; the A4 PDF is committed with the
+module; the PR comment is generated from the same HTML:
+
+```bash
+python3 scripts/odoo-agent-guide.py new 7 evidence/issue-7-guide.html
+python3 scripts/odoo-agent-guide.py render 7 evidence/issue-7-guide.html your_module/doc/guides/issue-7-guide.pdf
+python3 scripts/odoo-agent-guide.py comment 7 evidence/issue-7-guide.html your_module/doc/guides/issue-7-guide.pdf evidence/issue-7-guide-comment.md
+python3 scripts/odoo-agent-guide.py post evidence/issue-7-guide-comment.md --pr 42
+```
+
+Render before recording evidence, so the PDF is in the tested commit. `render`
+refuses unfilled placeholders, code terms, a missing untested notice on a fast
+issue, fonts that did not load and content wider than the page. `comment` links
+the PDF at a pushed commit; `post` creates or updates one marked comment per PR
+or issue. The rules for the content are in
+`skills/harness-execution/user-guide.md`.
 
 ## Verify the harness without Odoo
 

@@ -28,6 +28,8 @@ class Install(unittest.TestCase):
         self.assertEqual((self.repo / 'HARNESS-LICENSE').read_text(), (SOURCE / 'LICENSE').read_text())
         self.assertTrue((self.repo / 'scripts/odoo-agent-version.py').exists())
         self.assertTrue((self.repo / 'skills/elmojtaba-harness/SKILL.md').exists())
+        self.assertTrue((self.repo / 'skills/harness-execution/user-guide.md').exists())
+        self.assertTrue((self.repo / 'scripts/odoo-agent-guide-template.html').exists())
 
     def test_conflicts_abort_before_any_files_are_copied(self):
         (self.repo / 'package.json').write_text('{"name":"existing"}')

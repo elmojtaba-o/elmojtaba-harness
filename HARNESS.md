@@ -17,15 +17,22 @@ The upstream setup guide is https://github.com/elmojtaba-o/elmojtaba-harness.
 6. Use the printed worktree. Run `npm ci` there and install a Playwright browser,
    or set `ODOO_BROWSER_CHANNEL=chrome` for an installed Chrome. The sample test
    only proves login; add your own behavior tests.
-7. Commit code/specs, record evidence, verify it, and suspend the runtime:
-   `scripts/odoo-agent-evidence.sh <issue> tests/harness-login.spec.ts`,
+7. Write the end-user guide and render its PDF into the module:
+   `scripts/odoo-agent-guide.py new|check|render` (see
+   `skills/harness-execution/user-guide.md`).
+8. Commit code, specs and the guide PDF, record evidence, verify it, and suspend
+   the runtime: `scripts/odoo-agent-evidence.sh <issue> tests/harness-login.spec.ts`,
    `scripts/odoo-agent-evidence.sh <issue> --verify`, then
    `scripts/odoo-agent-down.sh <issue> --keep-worktree`.
+9. After an authorized PR is opened and pushed, post the guide on it with
+   `scripts/odoo-agent-guide.py comment` and `post`, and on the GitHub issue
+   when there is one. Posting again updates the same comment.
 
 Fast mode: `scripts/odoo-agent-up.sh <issue> <slug> --fast` creates the branch
 and worktree only, with no database, server, tests or evidence. Changes made
 this way are untested and must be reported as such. Running `up` again without
-`--fast` promotes the issue to a regular instance.
+`--fast` promotes the issue to a regular instance. A fast-mode guide keeps its
+"Not tested yet" notice.
 
 The harness never automatically merges PRs. Publishing requires authorization.
 Existing repository rules remain authoritative; this installer does not replace

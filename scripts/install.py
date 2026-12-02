@@ -22,7 +22,8 @@ def main():
     if root != target:
         raise SystemExit('Use the target repository root, not a subdirectory')
     files = list((SOURCE / 'scripts').glob('odoo-agent-*'))
-    files += list((SOURCE / 'skills').rglob('SKILL.md'))
+    files += [path for path in (SOURCE / 'skills').rglob('*')
+              if path.is_file() and not path.name.startswith('.')]
     files += [SOURCE / 'HARNESS.md', SOURCE / 'LICENSE', SOURCE / 'THIRD_PARTY.md']
     if not args.skip_test_scaffold:
         files += [SOURCE / 'package.json', SOURCE / 'package-lock.json', SOURCE / 'playwright.config.ts',

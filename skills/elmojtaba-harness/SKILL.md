@@ -15,6 +15,10 @@ database, publish company data or authorize deployments.
 - To verify and resolve findings before handoff, read
   `../harness-review/SKILL.md`.
 
+Every PR the harness opens carries an end-user guide: a PDF committed with the
+module and the same guide as a comment on each PR and on the GitHub issue, if
+any. See `../harness-execution/user-guide.md`.
+
 ## Modes
 
 Settle the mode before planning and state it in your first reply.
