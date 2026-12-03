@@ -64,6 +64,25 @@ scripts/odoo-agent-down.sh 7 --keep-worktree
 ```
 
 The sample spec checks login only. Your feature or bug needs its own assertions.
+
+## User guide on every PR
+
+Before recording evidence, the agent writes an end-user guide for the change
+from a template (white page, black text, IBM Plex, bilingual labels in bordered
+chips) and prints it to an A4 PDF committed with the module. After each PR is
+opened, the same guide is posted as text in a comment on the PR, and on the
+GitHub issue when there is one, with a link to the PDF at its commit:
+
+```bash
+python3 scripts/odoo-agent-guide.py new 7 evidence/issue-7-guide.html
+python3 scripts/odoo-agent-guide.py render 7 evidence/issue-7-guide.html your_module/doc/guides/issue-7-guide.pdf
+python3 scripts/odoo-agent-guide.py comment 7 evidence/issue-7-guide.html your_module/doc/guides/issue-7-guide.pdf evidence/issue-7-guide-comment.md
+python3 scripts/odoo-agent-guide.py post evidence/issue-7-guide-comment.md --pr 42
+```
+
+Rendering uses the project's Playwright and needs network access to Google
+Fonts. Posting needs an authorized `gh` and the user's approval to publish. A
+fast-mode guide says the change is untested. [The step in full](skills/harness-execution/user-guide.md).
 `up` with the same issue and slug resumes the retained checkout with a fresh DB.
 After review/merge, `down 7` performs final cleanup; it preserves uncommitted or
 unpushed work and never silently escalates to force.

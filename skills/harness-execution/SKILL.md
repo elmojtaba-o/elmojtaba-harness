@@ -17,20 +17,25 @@ not a substitute for an approved plan. Do not expand scope silently.
 3. If implementation is delegated, send the plan, failing test, runtime identity
    and project rules. Review the returned diff and run tests yourself. External
    delegation tools are optional and must already be installed/authorized.
-4. Commit the implementation and spec on the issue branch before recording.
-   Run `scripts/odoo-agent-evidence.sh <issue> <spec-path>`, followed by
+4. Write the end-user guide by [the user guide step](user-guide.md): start it
+   from the template, fill it from the code, render the PDF into the module and
+   look at every page.
+5. Commit the implementation, spec and guide PDF on the issue branch before
+   recording. Run `scripts/odoo-agent-evidence.sh <issue> <spec-path>`, followed by
    `scripts/odoo-agent-evidence.sh <issue> --verify`. A dirty checkout or stale
    evidence must not be reported as passing. Preserve the video and metadata pair.
-5. Read `../harness-review/SKILL.md`. Publish a PR only if authorized. Include the
+6. Read `../harness-review/SKILL.md`. Publish a PR only if authorized. Include the
    issue, change, validation, tested commit, evidence pair and any limitations.
-6. Always run `scripts/odoo-agent-down.sh <issue> --keep-worktree` before handing
+   After each PR of the issue is opened and pushed, post the guide comment on it,
+   and on the GitHub issue when there is one ([user guide step](user-guide.md)).
+7. Always run `scripts/odoo-agent-down.sh <issue> --keep-worktree` before handing
    back. Review fixes resume with the same issue/slug. After a confirmed merge,
    normal `down` can remove the checkout; never add `--force` merely to suppress
    a warning about uncommitted or unpushed work.
 
 ## Fast mode
 
-Follow this instead of steps 1-6 when the task is in fast mode (see
+Follow this instead of steps 1-7 when the task is in fast mode (see
 `../elmojtaba-harness/SKILL.md`).
 
 1. Run `scripts/odoo-agent-up.sh <issue> <slug> --fast`. It creates the branch
@@ -44,11 +49,14 @@ Follow this instead of steps 1-6 when the task is in fast mode (see
    group and view referenced by the change actually existing (read the inherited
    views and models; grep search domains too), access rules for new models.
    Unit tests may be written, but report them as written and not run.
-4. Commit on the issue branch. Read the fast section of
-   `../harness-review/SKILL.md`. Publish a PR only if authorized; its body must
+4. Write the end-user guide by [the user guide step](user-guide.md). `new` keeps
+   its "Not tested yet" notice; rendering needs `npm ci` in the worktree, not a
+   database.
+5. Commit the change and the guide PDF on the issue branch. Read the fast section
+   of `../harness-review/SKILL.md`. Publish a PR only if authorized; its body must
    begin with "Fast mode: not tested in a database" and list what was checked
-   statically and what a tester should try first.
-5. Run `scripts/odoo-agent-down.sh <issue> --keep-worktree`.
+   statically and what a tester should try first. Then post the guide comment.
+6. Run `scripts/odoo-agent-down.sh <issue> --keep-worktree`.
 
 To test later, run `up <issue> <slug>` without `--fast` and continue from step 2
 of the regular flow.

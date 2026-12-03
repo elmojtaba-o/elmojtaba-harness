@@ -17,4 +17,5 @@ jobs:
           python-version: '3.10'
       - run: python3 -m unittest discover -s tests/harness -v
       - run: python3 -m unittest discover -s tests/installer -v
+      - run: node --check scripts/odoo-agent-guide-pdf.mjs
       - run: /bin/bash -n scripts/odoo-agent-up.sh scripts/odoo-agent-down.sh scripts/odoo-agent-common.sh scripts/odoo-agent-template.sh scripts/odoo-agent-evidence.sh

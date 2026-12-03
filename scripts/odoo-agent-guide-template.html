@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--
+  End-user guide template for a harness PR. Copy it with
+  `odoo-agent-guide.py new`, fill every {{placeholder}}, delete the sections the
+  feature does not need, and render it with `odoo-agent-guide.py render`.
+  Rules: skills/harness-execution/user-guide.md. Leave the <style> block as it is.
+-->
+<title>{{Feature}} Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* One 820px reading column: what is new, who uses it, each task as numbered
+   steps, then what the system refuses. One light theme: white paper, black ink. */
+:root {
+  --paper: #ffffff;
+  --ink: #000000;
+  --rule: #d6d6d6;
+  --shade: #f4f4f4;
+  --warn: #b06a00;
+  --font-sans: "IBM Plex Sans", "IBM Plex Sans Arabic", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-ar: "IBM Plex Sans Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+}
+.page {
+  max-width: 820px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+}
+h1, h2, h3 { margin: 0; text-wrap: balance; color: var(--ink); }
+h1 { font-size: 2rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+h2 { font-size: 1.3rem; font-weight: 600; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+h3 { font-size: 1rem; font-weight: 600; }
+p { margin: 0; max-width: 66ch; }
+a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+section { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.sub { display: flex; flex-direction: column; gap: 10px; }
+
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; }
+header { display: flex; flex-direction: column; gap: 12px; }
+
+/* An on-screen label: button, menu, field or message, exactly as Odoo shows it */
+.ui {
+  display: inline;
+  font-weight: 600;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  padding: 0 5px;
+  white-space: normal;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+bdi[lang="ar"] { font-family: var(--font-ar); font-weight: 600; }
+.path { font-weight: 600; }
+.msg { font-style: italic; }
+
+.untested {
+  border: 2px solid var(--warn);
+  padding: 10px 14px;
+  font-weight: 600;
+  max-width: none;
+}
+
+.who {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.who > div { padding: 14px 14px 14px 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.who > div + div { border-left: 1px solid var(--rule); padding-left: 14px; }
+.who b { font-size: 1.02rem; }
+
+ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: flex; flex-direction: column; gap: 14px; }
+ol.steps > li { counter-increment: step; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0 10px; }
+ol.steps > li::before {
+  content: counter(step);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  width: 1.7rem; height: 1.7rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 0.85rem;
+  margin-top: 1px;
+}
+ol.steps > li > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+ul.plain { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; max-width: 68ch; }
+
+.table-wrap { overflow-x: auto; min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; font-size: 0.78rem; letter-spacing: 0.03em; text-transform: uppercase; border-bottom: 1px solid var(--ink); }
+.fields td:first-child { width: 34%; }
+.refuse td:first-child { width: 30%; }
+
+.example {
+  background: var(--shade);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.example .row { display: flex; flex-wrap: wrap; gap: 6px 28px; font-variant-numeric: tabular-nums; }
+.example .row span b { font-weight: 600; }
+
+.tip { border-left: 3px solid var(--ink); padding-left: 12px; max-width: 66ch; }
+.tip.warn { border-left-color: var(--warn); }
+
+footer { font-size: 0.85rem; border-top: 1px solid var(--rule); padding-top: 14px; }
+
+@media (max-width: 600px) {
+  h1 { font-size: 1.6rem; }
+  .who { grid-auto-flow: row; }
+  .who > div + div { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); }
+}
+
+/* PDF: the renderer prints A4 at a scale that keeps the 820px column, so only
+   page breaks need rules here. */
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { padding: 0; max-width: none; }
+  .table-wrap { overflow: visible; }
+  thead { display: table-header-group; }
+  h2, h3 { break-after: avoid; }
+  h2 + *, h3 + * { break-before: avoid; }
+  ol.steps > li, ul.plain, tr, .who, .example, .tip, .untested, footer { break-inside: avoid; }
+  p, li { orphans: 3; widows: 3; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div class="eyebrow">{{Module display name}} · version {{module version}}</div>
+    <h1>{{Feature}} Guide</h1>
+    <p>{{One paragraph, end-user voice: what is new and why it helps.}}</p>
+  </header>
+
+  <!-- untested:start  Kept by `new` only for a fast-mode issue. Do not remove it from a fast-mode guide. -->
+  <p class="untested">Not tested yet. This change was written without running it in a test database. Try the steps below on a test system before using them on real records.</p>
+  <!-- untested:end -->
+
+  <!-- Who uses what: one column per security group or per part of the feature, by the group name users see. -->
+  <div class="who">
+    <div>
+      <b>{{Part of the feature}}</b>
+      <span>For the <b>{{Group name}}</b> group: {{who they are}}. {{What others see, if anything.}}</span>
+    </div>
+    <div>
+      <b>{{Part of the feature}}</b>
+      <span>{{Who uses it and what access it needs.}}</span>
+    </div>
+  </div>
+
+  <section aria-labelledby="task-h">
+    <h2 id="task-h">{{The task, as the user would say it}}</h2>
+    <p>{{When to use this, and what the user had to do before.}}</p>
+
+    <!-- Numbered steps. Step 1 starts from the real menu path. One action per step;
+         a second <p> says what the user then sees. -->
+    <ol class="steps">
+      <li><div>
+        <p>Go to <span class="path">{{App → Menu → Submenu}}</span> and open {{the record}}.</p>
+        <p>{{What must be true first, for example its status.}}</p>
+      </div></li>
+      <li><div>
+        <p>Click <span class="ui">{{Button label | <bdi lang="ar">التسمية</bdi>}}</span>.</p>
+        <p>{{What opens or changes.}}</p>
+      </div></li>
+    </ol>
+
+    <!-- Worked example with made-up figures; never a real employee name or ID. -->
+    <div class="example" aria-label="Example">
+      <h3>Example</h3>
+      <div class="row">
+        <span>Before: <b>{{value}}</b></span>
+        <span>{{Action}}: <b>{{value}}</b></span>
+        <span>After: <b>{{value}}</b></span>
+      </div>
+    </div>
+
+    <div class="sub">
+      <h3>What to fill in</h3>
+      <div class="table-wrap">
+        <table class="fields">
+          <thead><tr><th>Field</th><th>What to enter</th></tr></thead>
+          <tbody>
+            <tr><td><span class="ui">{{Field label | <bdi lang="ar">التسمية</bdi>}}</span></td><td>{{What to type and why.}}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>{{Any rule that applies to every row, for example a required total.}}</p>
+    </div>
+
+    <div class="sub">
+      <h3>Changing your mind</h3>
+      <ul class="plain">
+        <li>{{How to undo or drop something before saving.}}</li>
+        <li><span class="ui">Discard</span> {{closes the dialog and changes nothing.}}</li>
+      </ul>
+    </div>
+
+    <p class="tip warn">{{The one thing that surprises users, and what it means for them.}}</p>
+  </section>
+
+  <section aria-labelledby="which-h">
+    <h2 id="which-h">{{Which records you can use}}</h2>
+    <p>{{Where the same rule already applies.}} A record is offered only when all of these are true:</p>
+    <ul class="plain">
+      <li>{{Condition, with the key words in <b>bold</b>.}}</li>
+    </ul>
+    <p class="tip">{{What to check when a record the user expects is missing.}}</p>
+  </section>
+
+  <section aria-labelledby="search-h">
+    <h2 id="search-h">{{Find a record by …}}</h2>
+    <div class="sub">
+      <h3>{{In the … list}}</h3>
+      <p><span class="path">{{App → Menu → Submenu}}</span></p>
+      <ol class="steps">
+        <li><div><p>{{Type … in the search box.}}</p></div></li>
+        <li><div><p>{{Press Enter, or choose <span class="ui">Search … for: …</span>.}}</p></div></li>
+      </ol>
+    </div>
+    <ul class="plain">
+      <li>{{Partial matches, and what the search never shows.}}</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="refuse-h">
+    <h2 id="refuse-h">When the system refuses</h2>
+    <p>{{What happens to the user's work when it is refused.}}</p>
+    <div class="table-wrap">
+      <table class="refuse">
+        <thead><tr><th>Situation</th><th>What you see</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td>{{Situation}}</td><td><span class="msg">"{{Error message, verbatim}}"</span></td><td>{{What to do}}</td></tr>
+          <tr><td>{{You are not in the … group}}</td><td>No <span class="ui">{{Button}}</span> button.</td><td>{{Who to ask}}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="not-h">
+    <h2 id="not-h">Not possible yet</h2>
+    <ul class="plain">
+      <li>{{Something users will try that this change does not do, and the way around it.}}</li>
+    </ul>
+  </section>
+
+  <footer>{{Module display name}} {{module version}} · {{issue}} · {{month}}</footer>
+</main>
+</body>
+</html>

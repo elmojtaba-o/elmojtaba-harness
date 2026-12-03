@@ -56,4 +56,23 @@ scripts/odoo-agent-down.sh 7 --keep-worktree
 نفسها يستأنف نسخة العمل ويعيد إنشاء قاعدة الاختبار. المثال المرفق يختبر الدخول
 فقط؛ أضف اختبارات للسلوك المطلوب في مشروعك.
 
+## دليل المستخدم مع كل طلب دمج
+
+قبل تسجيل دليل النجاح يكتب الوكيل دليلًا للمستخدم النهائي من قالب ثابت (صفحة
+بيضاء ونص أسود وخطوط IBM Plex وتسميات ثنائية اللغة داخل إطارات)، ثم يطبعه ملف PDF
+بحجم A4 يُحفظ في Git مع الوحدة. بعد فتح كل طلب دمج يُنشر نص الدليل نفسه في تعليق
+على الطلب، وعلى المهمة في GitHub إن وُجدت، مع رابط إلى ملف PDF عند الـ commit
+المحدد:
+
+```bash
+python3 scripts/odoo-agent-guide.py new 7 evidence/issue-7-guide.html
+python3 scripts/odoo-agent-guide.py render 7 evidence/issue-7-guide.html your_module/doc/guides/issue-7-guide.pdf
+python3 scripts/odoo-agent-guide.py comment 7 evidence/issue-7-guide.html your_module/doc/guides/issue-7-guide.pdf evidence/issue-7-guide-comment.md
+python3 scripts/odoo-agent-guide.py post evidence/issue-7-guide-comment.md --pr 42
+```
+
+تستخدم الطباعة Playwright الخاص بالمشروع وتحتاج اتصالًا بخطوط Google. النشر يحتاج
+`gh` مفوضًا وموافقة المستخدم. دليل مهمة الوضع السريع يذكر أن التغيير لم يُختبر.
+[تفاصيل الخطوة](skills/harness-execution/user-guide.md)
+
 [دليل الإعداد الكامل](SETUP.md) · [نتائج التحقق وحدوده](VERIFICATION.md) · [ترخيص MIT](LICENSE)
