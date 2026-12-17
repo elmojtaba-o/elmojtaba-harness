@@ -1,6 +1,6 @@
 ---
 name: harness-execution
-description: Execute an approved Odoo issue plan with a separate Git worktree, database and local runtime, then produce verifiable evidence for review.
+description: Execute an approved Odoo issue plan in an isolated worktree with static checks by default.
 ---
 
 # Execution
@@ -8,7 +8,11 @@ description: Execute an approved Odoo issue plan with a separate Git worktree, d
 Read the approved plan and target repository rules. A `planned` label alone is
 not a substitute for an approved plan. Do not expand scope silently.
 
-1. Run `scripts/odoo-agent-up.sh <issue> <slug> --odoo-version <configured-version>`.
+Default to the Fast mode section below.
+
+## Regular mode on explicit request
+
+1. Run `scripts/odoo-agent-up.sh <issue> <slug> --regular --odoo-version <configured-version>`.
    Use the printed worktree, URL and database; never operate on the template or
    the user's development server. Install the worktree's test dependencies.
 2. Convert the reproduction or acceptance criteria into a failing test. Implement
@@ -58,7 +62,7 @@ Follow this instead of steps 1-7 when the task is in fast mode (see
    statically and what a tester should try first. Then post the guide comment.
 6. Run `scripts/odoo-agent-down.sh <issue> --keep-worktree`.
 
-To test later, run `up <issue> <slug>` without `--fast` and continue from step 2
+For requested database testing, run `up <issue> <slug> --regular` and continue from step 2
 of the regular flow.
 
 When the plan leaves a consequential question unanswered, stop that issue,

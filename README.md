@@ -1,5 +1,7 @@
 # elmojtaba-harness · Odoo edition
 
+Fast mode is the default. It creates an isolated checkout for static checks. Database testing and evidence require an explicit regular run with `--regular`. See the fast execution steps in `skills/harness-execution/SKILL.md`.
+
 An agent-led workflow for planned GitHub issues in **isolated local Odoo
 instances**. Each issue gets its own Git worktree, database and ports. Passing
 browser evidence is tied to the tested commit and verified before review.
@@ -50,7 +52,7 @@ From the configured addon repository:
 
 ```bash
 scripts/odoo-agent-template.sh set your_test_template --odoo-version 17
-scripts/odoo-agent-up.sh 7 example-fix --odoo-version 17
+scripts/odoo-agent-up.sh --regular 7 example-fix --odoo-version 17
 ```
 
 Use the printed worktree, install its test dependencies with `npm ci`, and
@@ -94,7 +96,7 @@ Put a trusted profile at `~/.config/odoo-agent/versions/17.0.sh`, based on
 Odoo binary, Python interpreter, addon paths and template. Then:
 
 ```bash
-scripts/odoo-agent-up.sh 12 another-fix --odoo-version 18
+scripts/odoo-agent-up.sh --regular 12 another-fix --odoo-version 18
 ```
 
 For a non-17 profile, this requires `ODOO_ALLOW_UNTESTED=1` and

@@ -1,5 +1,7 @@
 # Elmojtaba Harness — نسخة أودو
 
+الوضع السريع هو الافتراضي. يقتصر على الفحص الساكن في نسخة عمل معزولة. لاختبار قاعدة البيانات وتسجيل الأدلة استخدم الخيار `--regular` صراحةً.
+
 أدوات ومهارات لإدارة مهام برمجة Odoo محليًا: تخطيط المهمة، وإنشاء نسخة عمل
 وقاعدة اختبار منفصلتين، وتنفيذ التغيير، ثم تسجيل دليل نجاح وتسليمه للمراجعة.
 لا تدمج طلبات الدمج تلقائيًا.
@@ -28,7 +30,7 @@ python3 elmojtaba-harness/scripts/install.py --target /absolute/path/to/your-add
 ## اختيار الإصدار
 
 ```bash
-scripts/odoo-agent-up.sh 7 example-fix --odoo-version 17
+scripts/odoo-agent-up.sh --regular 7 example-fix --odoo-version 17
 ```
 
 يختار المعامل نسخة مثبتة ومهيأة لديك. يمكن تعريف ملف مستقل لكل إصدار ضمن

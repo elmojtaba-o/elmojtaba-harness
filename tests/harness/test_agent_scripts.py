@@ -144,20 +144,33 @@ class Scripts(unittest.TestCase):
                     pass
 
     def test_keep_resume_and_final_cleanup(self):
-        self.run_script('up', '7', 'probe')
+        self.run_script('up', '7', 'probe', '--regular')
         self.run_script('down', '7', '--keep-worktree')
         self.assertTrue(self.state.exists(), 'retained worktree lost its recovery state')
         self.assertTrue(self.wt.exists())
         self.assertFalse((self.root / 'dbs' / 'fixture_i7').exists())
-        self.run_script('up', '7', 'probe')
+        self.run_script('up', '7', 'probe', '--regular')
         self.assertTrue((self.root / 'dbs' / 'fixture_i7').exists())
         self.run_script('down', '7', '--force')
         self.assertFalse(self.state.exists())
         self.assertFalse(self.wt.exists())
 
+    def test_conflicting_modes_fail_before_setup(self):
+        for flags in [('--regular', '--fast'), ('--fast', '--regular')]:
+            result = self.run_script('up', '7', 'probe', *flags, ok=False)
+            self.assertIn('select only one mode', result.stderr)
+            self.assertFalse(self.state.exists())
+
+    def test_default_resume_is_fast(self):
+        self.run_script('up', '7', 'probe', '--regular')
+        self.run_script('down', '7', '--keep-worktree')
+        self.run_script('up', '7', 'probe')
+        self.assertIn('MODE=fast', self.state.read_text())
+        self.assertFalse((self.root / 'dbs' / 'fixture_i7').exists())
+
     def test_fast_mode_creates_checkout_only_and_promotes_to_regular(self):
         (self.root / 'dbs' / 'fixture').unlink()
-        result = self.run_script('up', '7', 'probe', '--fast')
+        result = self.run_script('up', '7', 'probe')
         self.assertIn('mode fast', result.stdout)
         self.assertTrue(self.wt.exists())
         self.assertIn('MODE=fast', self.state.read_text())
@@ -169,7 +182,7 @@ class Scripts(unittest.TestCase):
         result = self.run_script('evidence', '7', 'spec.ts', ok=False)
         self.assertIn('fast-mode issue has no database', result.stderr)
         (self.root / 'dbs' / 'fixture').touch()
-        self.run_script('up', '7', 'probe')
+        self.run_script('up', '7', 'probe', '--regular')
         self.assertTrue((self.root / 'dbs' / 'fixture_i7').exists())
         self.assertIn('MODE=regular', self.state.read_text())
         self.run_script('down', '7', '--force')
@@ -177,18 +190,18 @@ class Scripts(unittest.TestCase):
         self.assertFalse(self.wt.exists())
 
     def test_partial_creation_failure_cleans_database(self):
-        result = self.run_script('up', '7', 'probe', ok=False, FAIL_ADMIN='1')
+        result = self.run_script('up', '7', 'probe', '--regular', ok=False, FAIL_ADMIN='1')
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.root / 'dbs' / 'fixture_i7').exists())
         self.assertTrue(self.state.exists(), 'preserve failed checkout for inspection and retry')
 
     def test_unready_server_fails_and_cleans_runtime(self):
-        result = self.run_script('up', '7', 'probe', ok=False, NOT_READY='1')
+        result = self.run_script('up', '7', 'probe', '--regular', ok=False, NOT_READY='1')
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.root / 'dbs' / 'fixture_i7').exists())
 
     def test_failed_recording_removes_old_success(self):
-        self.run_script('up', '7', 'probe')
+        self.run_script('up', '7', 'probe', '--regular')
         out = self.wt / 'evidence'
         out.mkdir()
         video = out / 'issue-7-success.webm'
@@ -197,7 +210,7 @@ class Scripts(unittest.TestCase):
         self.assertFalse(video.exists(), 'a failed run must invalidate the previous success')
 
     def test_repeated_multiclip_evidence_has_commit_and_digest(self):
-        self.run_script('up', '7', 'probe')
+        self.run_script('up', '7', 'probe', '--regular')
         for _ in range(2):
             self.run_script('evidence', '7', 'tests/probe.spec.ts', CLIPS='2')
         metadata = json.loads((self.wt / 'evidence' / 'issue-7-success.json').read_text())
@@ -206,7 +219,7 @@ class Scripts(unittest.TestCase):
         self.assertEqual(len(metadata['video_sha256']), 64)
 
     def test_changes_during_recording_reject_success(self):
-        self.run_script('up', '7', 'probe')
+        self.run_script('up', '7', 'probe', '--regular')
         result = self.run_script('evidence', '7', 'tests/probe.spec.ts', ok=False, CHANGE_DURING_TEST='1')
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.wt / 'evidence' / 'issue-7-success.webm').exists())
@@ -214,23 +227,23 @@ class Scripts(unittest.TestCase):
     def test_paths_with_spaces_and_template_change_preserve_resume_identity(self):
         self.env['ODOO_WORKTREE_ROOT'] = str(self.root / 'work trees')
         self.wt = self.root / 'work trees' / 'issue-7'
-        self.run_script('up', '7', 'probe')
+        self.run_script('up', '7', 'probe', '--regular')
         self.run_script('down', '7', '--keep-worktree')
-        self.run_script('up', '7', 'probe', ODOO_TEMPLATE_DB='different_template')
+        self.run_script('up', '7', 'probe', '--regular', ODOO_TEMPLATE_DB='different_template')
         self.assertTrue((self.root / 'dbs' / 'fixture_i7').exists())
         self.run_script('down', '7', '--force')
 
     def test_dirty_checkout_survives_normal_cleanup(self):
-        self.run_script('up', '7', 'probe')
+        self.run_script('up', '7', 'probe', '--regular')
         (self.wt / 'tracked').write_text('user edits')
         self.run_script('down', '7')
         self.assertTrue(self.state.exists())
         self.assertEqual((self.wt / 'tracked').read_text(), 'user edits')
-        self.run_script('up', '7', 'probe')
+        self.run_script('up', '7', 'probe', '--regular')
         self.assertEqual((self.wt / 'tracked').read_text(), 'user edits')
 
     def test_normal_cleanup_does_not_escalate_git_refusal(self):
-        self.run_script('up', '7', 'probe')
+        self.run_script('up', '7', 'probe', '--regular')
         self.git('worktree', 'lock', str(self.wt))
         result = self.run_script('down', '7', ok=False)
         self.assertNotEqual(result.returncode, 0)
@@ -241,13 +254,13 @@ class Scripts(unittest.TestCase):
         self.assertFalse(self.state.exists())
 
     def test_gevent_collision_does_not_create_resources(self):
-        result = self.run_script('up', '7', 'probe', ok=False, BUSY_PORT='8115')
+        result = self.run_script('up', '7', 'probe', '--regular', ok=False, BUSY_PORT='8115')
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.root / 'dbs' / 'fixture_i7').exists())
         self.assertFalse(self.state.exists())
 
     def test_evidence_verification_rejects_tampering_and_dirty_checkout(self):
-        self.run_script('up', '7', 'probe')
+        self.run_script('up', '7', 'probe', '--regular')
         self.run_script('evidence', '7', 'tests/probe.spec.ts')
         self.run_script('evidence', '7', '--verify')
         video = self.wt / 'evidence' / 'issue-7-success.webm'
@@ -258,7 +271,7 @@ class Scripts(unittest.TestCase):
         self.assertFalse(video.exists())
 
     def test_no_video_and_partial_failure_leave_no_success(self):
-        self.run_script('up', '7', 'probe')
+        self.run_script('up', '7', 'probe', '--regular')
         self.run_script('evidence', '7', 'tests/probe.spec.ts')
         result = self.run_script('evidence', '7', 'tests/probe.spec.ts', ok=False, CLIPS='0')
         self.assertNotEqual(result.returncode, 0)
@@ -266,7 +279,7 @@ class Scripts(unittest.TestCase):
         self.assertFalse((self.wt / 'evidence' / 'issue-7-success.json').exists())
 
     def test_explicit_version_matches_runtime_and_is_saved(self):
-        self.run_script('up', '7', 'probe', '--odoo-version', '17')
+        self.run_script('up', '7', 'probe', '--regular', '--odoo-version', '17')
         state = self.state.read_text()
         self.assertIn('ODOO_VERSION=17.0', state)
         self.assertIn('TEMPLATE_VERSION=17.0.1.0', state)
@@ -274,7 +287,7 @@ class Scripts(unittest.TestCase):
         self.assertIn('ADDONS_EXTRA=', state)
 
     def test_runtime_version_mismatch_creates_nothing(self):
-        result = self.run_script('up', '7', 'probe', '--odoo-version', '18', ok=False,
+        result = self.run_script('up', '7', 'probe', '--regular', '--odoo-version', '18', ok=False,
                                  ODOO_ALLOW_UNTESTED='1')
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('runtime reports 17.0', result.stderr)
@@ -283,14 +296,14 @@ class Scripts(unittest.TestCase):
         self.assertFalse((self.root / 'dbs' / 'fixture_i7').exists())
 
     def test_template_version_mismatch_creates_nothing(self):
-        result = self.run_script('up', '7', 'probe', ok=False, FAKE_TEMPLATE_VERSION='18.0.1.0')
+        result = self.run_script('up', '7', 'probe', '--regular', ok=False, FAKE_TEMPLATE_VERSION='18.0.1.0')
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('template version mismatch', result.stderr)
         self.assertFalse(self.state.exists())
         self.assertFalse(self.wt.exists())
 
     def test_untested_version_requires_opt_in(self):
-        result = self.run_script('up', '7', 'probe', '--odoo-version', '18', ok=False,
+        result = self.run_script('up', '7', 'probe', '--regular', '--odoo-version', '18', ok=False,
                                  FAKE_RUNTIME_VERSION='18.0', FAKE_TEMPLATE_VERSION='18.0.1.0')
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('untested', result.stderr)
@@ -312,44 +325,44 @@ class Scripts(unittest.TestCase):
             'ODOO_ALLOW_UNTESTED=1\nODOO_ACCOUNT_MODE=preserve\n')
         self.env.update(ODOO_VERSION_PROFILES_DIR=str(profiles), FAKE_RUNTIME_VERSION='18.0',
                         FAKE_TEMPLATE_VERSION='18.0.1.0')
-        self.run_script('up', '7', 'probe', '--odoo-version', '18')
+        self.run_script('up', '7', 'probe', '--regular', '--odoo-version', '18')
         self.assertTrue((self.root / 'dbs' / 'fixture18_i7').exists())
         self.assertFalse((self.root / 'admin-reset').exists())
         self.assertIn('ADDONS_EXTRA=/version18/addons', self.state.read_text())
         self.run_script('down', '7', '--keep-worktree')
         # Profile edits must not replace the retained issue's verified identity.
         (profiles / '18.0.sh').write_text('ODOO_BIN=/missing\n')
-        self.run_script('up', '7', 'probe', ODOO_PYTHON='/missing', ODOO_BIN='/missing')
+        self.run_script('up', '7', 'probe', '--regular', ODOO_PYTHON='/missing', ODOO_BIN='/missing')
         self.assertTrue((self.root / 'dbs' / 'fixture18_i7').exists())
         self.run_script('down', '7', '--force')
 
     def test_resume_rejects_another_version_and_changed_template(self):
-        self.run_script('up', '7', 'probe')
+        self.run_script('up', '7', 'probe', '--regular')
         self.run_script('down', '7', '--keep-worktree')
         old_state = self.state.read_text()
-        result = self.run_script('up', '7', 'probe', '--odoo-version', '18', ok=False)
+        result = self.run_script('up', '7', 'probe', '--regular', '--odoo-version', '18', ok=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('cannot resume', result.stderr)
-        result = self.run_script('up', '7', 'probe', ok=False, FAKE_TEMPLATE_VERSION='17.0.2.0')
+        result = self.run_script('up', '7', 'probe', '--regular', ok=False, FAKE_TEMPLATE_VERSION='17.0.2.0')
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('retained template version changed', result.stderr)
         self.assertEqual(self.state.read_text(), old_state)
         self.assertFalse((self.root / 'dbs' / 'fixture_i7').exists())
 
     def test_resume_rejects_runtime_changed_in_place(self):
-        self.run_script('up', '7', 'probe')
+        self.run_script('up', '7', 'probe', '--regular')
         self.run_script('down', '7', '--keep-worktree')
-        result = self.run_script('up', '7', 'probe', ok=False, FAKE_RUNTIME_VERSION='18.0')
+        result = self.run_script('up', '7', 'probe', '--regular', ok=False, FAKE_RUNTIME_VERSION='18.0')
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('runtime reports 18.0', result.stderr)
         self.assertFalse((self.root / 'dbs' / 'fixture_i7').exists())
 
     def test_non17_reset_is_rejected_and_event_port_is_probed(self):
-        result = self.run_script('up', '7', 'probe', '--odoo-version', '16', ok=False,
+        result = self.run_script('up', '7', 'probe', '--regular', '--odoo-version', '16', ok=False,
                                  ODOO_ALLOW_UNTESTED='1', ODOO_ACCOUNT_MODE='reset')
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('reset is validated only', result.stderr)
-        self.run_script('up', '7', 'probe', '--odoo-version', '16', ODOO_ALLOW_UNTESTED='1',
+        self.run_script('up', '7', 'probe', '--regular', '--odoo-version', '16', ODOO_ALLOW_UNTESTED='1',
                         FAKE_RUNTIME_VERSION='16.0', FAKE_TEMPLATE_VERSION='16.0.1.0',
                         FAKE_EVENT_FLAG='--longpolling-port')
         self.assertIn('longpolling_port = 8115', (self.wt / '.agent-odoo.conf').read_text())
@@ -367,17 +380,17 @@ class Scripts(unittest.TestCase):
         profiles = self.root / 'profiles'
         profiles.mkdir()
         (profiles / '18.0.sh').write_text('ODOO_PROFILE_VERSION=18.0\nODOO_ALLOW_UNTESTED=1\n')
-        result = self.run_script('up', '7', 'probe', '--odoo-version', '18', ok=False,
+        result = self.run_script('up', '7', 'probe', '--regular', '--odoo-version', '18', ok=False,
                                  ODOO_VERSION_PROFILES_DIR=str(profiles))
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('profile must define', result.stderr)
         self.assertFalse(self.state.exists())
 
     def test_legacy_state_remains_cleanable_without_guessing_resume_identity(self):
-        self.run_script('up', '7', 'probe')
+        self.run_script('up', '7', 'probe', '--regular')
         self.run_script('down', '7', '--keep-worktree')
         self.state.write_text(self.state.read_text().replace('STATE_FORMAT=2', 'STATE_FORMAT=1'))
-        result = self.run_script('up', '7', 'probe', ok=False)
+        result = self.run_script('up', '7', 'probe', '--regular', ok=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('legacy state', result.stderr)
         self.run_script('down', '7')

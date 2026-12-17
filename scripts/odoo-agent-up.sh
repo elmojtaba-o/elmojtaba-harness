@@ -3,19 +3,24 @@
 set -euo pipefail
 source "$(cd "$(dirname "$0")" && pwd)/odoo-agent-common.sh"
 SELECTED_VERSION=''
-FAST=no
+FAST=yes
+MODE_FLAG=''
 POSITIONAL=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --odoo-version)
       [[ $# -ge 2 && -z "$SELECTED_VERSION" ]] || die 'supply --odoo-version once with a value'
       SELECTED_VERSION="$(normalize_version "$2")"; shift 2 ;;
-    --fast) FAST=yes; shift ;;
+    --fast|--regular)
+      [[ -z "$MODE_FLAG" ]] || die 'select only one mode'
+      MODE_FLAG="$1"
+      if [[ "$1" == --regular ]]; then FAST=no; fi
+      shift ;;
     --*) die "unknown option: $1" ;;
     *) POSITIONAL+=("$1"); shift ;;
   esac
 done
-[[ ${#POSITIONAL[@]} -eq 2 ]] || die "usage: $0 <issue-number> <slug> [--odoo-version 17] [--fast]"
+[[ ${#POSITIONAL[@]} -eq 2 ]] || die "usage: $0 <issue-number> <slug> [--odoo-version 17] [--fast|--regular]"
 ISSUE="${POSITIONAL[0]}"; SLUG="${POSITIONAL[1]}"
 validate_issue "$ISSUE"
 [[ "$SLUG" =~ ^[a-z0-9][a-z0-9-]*$ ]] || die 'slug must be lowercase kebab-case'
@@ -65,7 +70,7 @@ if [[ "$RESUMING" == yes && "$SAVED_RUNTIME_VERSION" != "$ODOO_RUNTIME_VERSION" 
 fi
 if [[ "$FAST" == yes ]]; then
   # Fast mode: a checkout and branch only. No template probe, clone, filestore
-  # or server. The state is saved as suspended, so a later up without --fast
+  # or server. The state is saved as suspended, so a later up --regular
   # promotes the same issue to a regular instance.
   if [[ "$RESUMING" == no ]]; then
     mkdir -p "$WORKTREE_ROOT"
@@ -75,9 +80,9 @@ if [[ "$FAST" == yes ]]; then
     else
       git -C "$REPO_ROOT" worktree add -b "$BRANCH" "$WORKTREE" "$BASE_REF"
     fi
-    MODE=fast; PHASE=suspended
-    save_state
   fi
+  MODE=fast; PHASE=suspended
+  save_state
   printf 'mode %s\nodoo %s\nissue %s\nbranch %s\nworktree %s\ndatabase none (not tested in a database)\n' "$MODE" "$ODOO_RUNTIME_VERSION" "$ISSUE" "$BRANCH" "$WORKTREE"
   exit 0
 fi

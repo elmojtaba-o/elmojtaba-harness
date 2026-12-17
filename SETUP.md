@@ -1,5 +1,7 @@
 # Agent Orchestration: setup and operation
 
+Fast mode is the default. It creates an isolated checkout for static checks. Database testing and evidence require an explicit regular run with `--regular`. See the fast execution steps in `skills/harness-execution/SKILL.md`.
+
 This is an agent-led GitHub issue workflow, with local scripts for isolated Odoo
 instances and test evidence. It is not a background queue daemon. Planning and
 merge approval belong to the human; implementation, testing and review happen in
@@ -95,7 +97,7 @@ corrupted state file.
 ## Select an installed Odoo version
 
 ```bash
-scripts/odoo-agent-up.sh 7 example-fix --odoo-version 17
+scripts/odoo-agent-up.sh --regular 7 example-fix --odoo-version 17
 scripts/odoo-agent-template.sh check --odoo-version 17
 ```
 
@@ -113,7 +115,7 @@ pin its prepared template, or leave it unset and select a versioned pointer:
 
 ```bash
 scripts/odoo-agent-template.sh set your_odoo18_template --odoo-version 18
-scripts/odoo-agent-up.sh 12 example-fix --odoo-version 18
+scripts/odoo-agent-up.sh --regular 12 example-fix --odoo-version 18
 ```
 
 That example requires a configured 18.0 installation/profile, explicit
@@ -163,7 +165,7 @@ the issue `planned`. Start the execution session with “Work the queue” or
 The local lifecycle is:
 
 ```bash
-scripts/odoo-agent-up.sh 7 example-fix
+scripts/odoo-agent-up.sh --regular 7 example-fix
 # Work only in the printed worktree. Install its JS dependencies and write tests.
 # Commit implementation and specs on the issue branch before recording evidence.
 scripts/odoo-agent-evidence.sh 7 tests/example.spec.ts
@@ -199,7 +201,7 @@ database clone, filestore copy or server. The template name and Odoo runtime
 must still be configured, because they are recorded for a later regular run.
 The state is saved as suspended with `MODE=fast`; evidence recording is refused.
 Changes made this way are untested in a database and must be reported that way.
-Running `up 7 example-fix` without `--fast` promotes the issue to a regular
+Running `up 7 example-fix --regular` promotes the issue to a regular
 instance on the same checkout. `down` behaves as usual.
 
 ## Resume or finish
@@ -207,7 +209,7 @@ instance on the same checkout. `down` behaves as usual.
 After `down --keep-worktree`, the state is **suspended**, not deleted. To resume:
 
 ```bash
-scripts/odoo-agent-up.sh 7 example-fix
+scripts/odoo-agent-up.sh --regular 7 example-fix
 ```
 
 This reuses the existing checkout/branch, including uncommitted edits, and

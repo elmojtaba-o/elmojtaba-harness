@@ -1,6 +1,6 @@
 ---
 name: elmojtaba-harness
-description: Plan and execute GitHub issues in isolated local Odoo environments, verify changes with browser evidence, and prepare pull requests for human review. Use when asked to plan an Odoo task, run a planned issue, or work a planned queue with this harness.
+description: Plan and execute GitHub issues in isolated local Odoo environments, check changes statically by default, and prepare pull requests for human review. Use when asked to plan an Odoo task, run a planned issue, or work a planned queue with this harness.
 ---
 
 # Elmojtaba Harness
@@ -23,18 +23,18 @@ any. See `../harness-execution/user-guide.md`.
 
 Settle the mode before planning and state it in your first reply.
 
-- **Regular** (default): isolated worktree, cloned database and running Odoo.
+- **Regular** (explicit request only): isolated worktree, cloned database and running Odoo.
   Module upgrade, tests in the database, browser spec and verified evidence.
-- **Fast**: isolated worktree only. The change is written and checked statically;
+- **Fast** (default): isolated worktree only. The change is written and checked statically;
   nothing is installed, upgraded, run or recorded in a database.
 
-Use fast only when the user asks for it ("fast", "quick", "no DB test", "skip
-testing"). Never choose it yourself to save time, and never fall back to it
+Use fast unless the user requests regular execution or database validation.
+Skip evidence collection and verification in fast mode. Never silently switch modes
 because a regular run failed: report the failure instead. A fast change is
 **untested**; say so in every report, commit body and PR, and never describe it
 as passing or verified. If a fast task turns out to add or alter stored fields,
 write a migration, change security rules or touch existing data, say that it
-deserves a regular run and let the user decide. `up` without `--fast` on the
+deserves a regular run and let the user decide. `up --regular` on the
 same issue promotes it to regular with the work intact.
 
 Only Odoo 17.0 has been integration-tested. Use the configured `--odoo-version`

@@ -1,8 +1,12 @@
 # Using the installed harness
 
+Fast mode is the default. It creates an isolated checkout for static checks. Database testing and evidence require an explicit regular run with `--regular`. See the fast execution steps in `skills/harness-execution/SKILL.md`.
+
 Read `skills/elmojtaba-harness/SKILL.md` with your coding agent. Planning,
 execution and review skills are included; external skill packages are optional.
 The upstream setup guide is https://github.com/elmojtaba-o/elmojtaba-harness.
+
+## Regular workflow on explicit request
 
 1. Copy `scripts/odoo-agent-config.example.sh` to a trusted user configuration
    file (`~/.config/odoo-agent/config.sh` by default) and set your paths.
@@ -13,7 +17,7 @@ The upstream setup guide is https://github.com/elmojtaba-o/elmojtaba-harness.
 4. Commit these installed scripts, skills and test scaffold to the branch new
    issue worktrees should use. Set `ODOO_BASE_REF` if it is not `origin/main`.
 5. Plan a GitHub issue with explicit acceptance criteria, then start it with
-   `scripts/odoo-agent-up.sh <issue> <slug> --odoo-version 17`.
+   `scripts/odoo-agent-up.sh --regular <issue> <slug> --odoo-version 17`.
 6. Use the printed worktree. Run `npm ci` there and install a Playwright browser,
    or set `ODOO_BROWSER_CHANNEL=chrome` for an installed Chrome. The sample test
    only proves login; add your own behavior tests.
@@ -30,8 +34,7 @@ The upstream setup guide is https://github.com/elmojtaba-o/elmojtaba-harness.
 
 Fast mode: `scripts/odoo-agent-up.sh <issue> <slug> --fast` creates the branch
 and worktree only, with no database, server, tests or evidence. Changes made
-this way are untested and must be reported as such. Running `up` again without
-`--fast` promotes the issue to a regular instance. A fast-mode guide keeps its
+this way are untested and must be reported as such. Running `up --regular` promotes the issue to a regular instance. A fast-mode guide keeps its
 "Not tested yet" notice.
 
 The harness never automatically merges PRs. Publishing requires authorization.
