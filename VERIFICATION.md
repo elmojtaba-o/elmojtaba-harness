@@ -10,7 +10,7 @@ notice-copy change was additionally checked with its full four-test suite.
 
 ## Automated regression coverage
 
-The harness suite contains 31 tests using actual shell scripts and Git worktrees
+The harness suite contains 76 tests using actual shell scripts and Git worktrees
 with fake database, Odoo, HTTP, video and `gh` commands. Coverage includes:
 
 - Keep/resume/final cleanup, failure recovery and readiness failure.
@@ -21,10 +21,29 @@ with fake database, Odoo, HTTP, video and `gh` commands. Coverage includes:
 - User guide: template start per mode, refusal of placeholders, code terms and a
   wrong untested notice, the Markdown comment, the PDF link at a pushed commit,
   and posting that creates once and then updates the same comment.
+- Static checker: every check fails on a seeded mistake and stays quiet on a sound
+  change, merges that Git resolves on its own but that break the code, a check that
+  could not run never passing, an untouched repository, and the comparison of a
+  change on two branches.
+- A second target branch of an issue beside the first, with its own state.
 
 The installer suite contains four tests for repeatable installation, conflict
 preflight, existing instructions and destination links/non-directory parents.
 These tests do not require PostgreSQL or an AI account.
+
+## Static checker on real history
+
+On 2026-12-24 the checker was replayed, read-only, over 483 merged pull requests of
+a private Odoo 17 repository with two long-lived branches. It reported problems on
+23 of them, among them every mistake known beforehand: an undefined name left by a
+merge, test files that were never loaded and migrations that never ran. Each finding
+was then checked against the Git history without the checker. That check exposed false
+alarms in earlier versions; the counts here are from the version after the fixes.
+The entries under "Look at these" do include harmless ones, and a replay cannot count
+what the checker misses.
+
+An independent review tried to make it pass wrongly. Every case that succeeded is now
+a test in `tests/harness/test_check.py`.
 
 ## User guide PDF
 

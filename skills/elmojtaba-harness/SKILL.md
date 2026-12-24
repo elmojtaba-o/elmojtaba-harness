@@ -19,23 +19,39 @@ Every PR the harness opens carries an end-user guide: a PDF committed with the
 module and the same guide as a comment on each PR and on the GitHub issue, if
 any. See `../harness-execution/user-guide.md`.
 
+Every change passes the static checker before its PR, in both modes. Where it goes
+and whether you may publish it is asked once, with the plan. See
+`../harness-execution/delivery.md`.
+
 ## Modes
 
-Settle the mode before planning and state it in your first reply.
+This section is the only place that decides the mode. Settle it before planning
+and state it, with the reason, in your first reply.
 
-- **Regular** (explicit request only): isolated worktree, cloned database and running Odoo.
-  Module upgrade, tests in the database, browser spec and verified evidence.
 - **Fast** (default): isolated worktree only. The change is written and checked statically;
   nothing is installed, upgraded, run or recorded in a database.
+- **Regular**: isolated worktree, cloned database and running Odoo.
+  Module upgrade, tests in the database, browser spec and verified evidence.
+  It is the default for a change that does any of these:
+  - adds, removes or alters a stored field (its label or help text does not count);
+  - carries a migration or changes existing data;
+  - changes who may see or do something: groups, access lines, record rules;
+  - creates, posts, reconciles or cancels accounting entries. A report that only
+    reads them does not count.
 
-Use fast unless the user requests regular execution or database validation.
-Skip evidence collection and verification in fast mode. Never silently switch modes
-because a regular run failed: report the failure instead. A fast change is
-**untested**; say so in every report, commit body and PR, and never describe it
-as passing or verified. If a fast task turns out to add or alter stored fields,
-write a migration, change security rules or touch existing data, say that it
-deserves a regular run and let the user decide. `up --regular` on the
-same issue promotes it to regular with the work intact.
+The user's word wins both ways. "Fast", "quick" or "no DB test" keeps any change
+fast; "regular" or "test it" makes any change regular. When they choose fast for a
+change on the list, do not argue: name the untested risk in the PR and the report.
+
+The plan can miss a reason. `odoo-agent-check.py check` reads them from the change
+itself. When it names one and the user did not choose fast, tell them which one and
+continue with `up --regular` on the same issue; the work stays intact. Agreeing to a
+plan that you marked fast is not choosing fast. Never go the other way: a regular run
+that fails is reported as failed, not turned into a fast one. Resume a regular issue
+with `up <issue> <slug> --regular`; without the option `up` makes it fast.
+
+A fast change is **untested**; say so in every report, commit body and PR, and never
+describe it as passing or verified. It has no evidence to collect.
 
 Only Odoo 17.0 has been integration-tested. Use the configured `--odoo-version`
 for new instances. Experimental versions require explicit local configuration;
@@ -44,4 +60,6 @@ never infer addon compatibility from a version number.
 Respect the user's actual authorization. An instruction to inspect or test does
 not authorize pushing, commenting, creating a PR, or merging. A normal execution
 request can prepare changes locally; publish only when the user authorizes it.
+A yes to publishing in the delivery question is that authorization, for the listed
+branches and nothing else. "Do it" is a yes to the work, not to publishing.
 Never merge on the user's behalf as part of this workflow.

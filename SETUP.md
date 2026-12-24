@@ -1,6 +1,6 @@
 # Agent Orchestration: setup and operation
 
-Fast mode is the default. It creates an isolated checkout for static checks. Database testing and evidence require an explicit regular run with `--regular`. See the fast execution steps in `skills/harness-execution/SKILL.md`.
+Fast mode is the default: an isolated checkout and static checks. A change to stored fields, existing data, access rights or accounting entries gets a regular run (`--regular`) with a cloned database, tests and evidence, unless the user asks for fast. The rule is in `skills/elmojtaba-harness/SKILL.md`.
 
 This is an agent-led GitHub issue workflow, with local scripts for isolated Odoo
 instances and test evidence. It is not a background queue daemon. Planning and
@@ -150,7 +150,8 @@ This pins paths and reported versions, not the content of every addon file.
 
 The unversioned legacy template pointer is a fallback for **17.0 only**.
 Versioned pointers are independent (`template-17.0`, `template-18.0`, etc.). An
-explicit `ODOO_TEMPLATE_DB` still overrides pointers. Pre-version state can be
+explicit `ODOO_TEMPLATE_DB` still overrides pointers, except that a version profile
+clears it first; there, use a separate `ODOO_AGENT_STATE` with its own pointer. Pre-version state can be
 cleaned up, but cannot be silently resumed because it lacks an attested Python/
 addon identity: preserve any work, finish cleanup, then create a new versioned
 instance. Do not hand-edit a version field to bypass that check.
@@ -254,6 +255,27 @@ checks the current clean commit and video digest. A later commit or tampered
 video fails verification. The scripts do not upload evidence or enforce GitHub
 branch protection; the orchestrator must run this gate before sharing. A crash
 between publishing the two files leaves an unverifiable pair, not valid evidence.
+
+## Static checker
+
+```bash
+git fetch origin
+python3 scripts/odoo-agent-check.py check --base origin/main
+```
+
+Needs Git 2.38 or newer and Python 3.10 or newer, and no Odoo, database or network.
+It reads the repository through Git, writes its trial merge to a temporary object
+store, and leaves the checkout, index and branches alone; hooks do not run. Clean
+filters of the repository itself (Git LFS, for example) do run, as with `git add`.
+Files outside any module are named and not checked. Python files are compiled
+by Odoo's interpreter: `--python`, else `ODOO_PYTHON`, else the one saved in the
+issue's state. With none of them it uses the running Python and says so, because a
+newer Python accepts syntax that Odoo's cannot load. If Odoo's Python is the newer
+one, run the checker with it.
+
+Exit code 0 means no new problem, 1 new problems, 2 that it could not run. Treat 2
+as a failure. It knows only the modules of this repository: it cannot tell whether a
+field, method or view of Odoo itself exists. `scan <branch>` lists existing problems.
 
 ## User guide
 

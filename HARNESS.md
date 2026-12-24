@@ -1,12 +1,12 @@
 # Using the installed harness
 
-Fast mode is the default. It creates an isolated checkout for static checks. Database testing and evidence require an explicit regular run with `--regular`. See the fast execution steps in `skills/harness-execution/SKILL.md`.
+Fast mode is the default: an isolated checkout and static checks. A change to stored fields, existing data, access rights or accounting entries gets a regular run (`--regular`) with a cloned database, tests and evidence, unless the user asks for fast. The rule is in `skills/elmojtaba-harness/SKILL.md`.
 
 Read `skills/elmojtaba-harness/SKILL.md` with your coding agent. Planning,
 execution and review skills are included; external skill packages are optional.
 The upstream setup guide is https://github.com/elmojtaba-o/elmojtaba-harness.
 
-## Regular workflow on explicit request
+## Regular workflow
 
 1. Copy `scripts/odoo-agent-config.example.sh` to a trusted user configuration
    file (`~/.config/odoo-agent/config.sh` by default) and set your paths.
@@ -21,7 +21,8 @@ The upstream setup guide is https://github.com/elmojtaba-o/elmojtaba-harness.
 6. Use the printed worktree. Run `npm ci` there and install a Playwright browser,
    or set `ODOO_BROWSER_CHANNEL=chrome` for an installed Chrome. The sample test
    only proves login; add your own behavior tests.
-7. Write the end-user guide and render its PDF into the module:
+7. Check the change against its target branch with
+   `scripts/odoo-agent-check.py check --base origin/main`, then write the end-user guide and render its PDF into the module:
    `scripts/odoo-agent-guide.py new|check|render` (see
    `skills/harness-execution/user-guide.md`).
 8. Commit code, specs and the guide PDF, record evidence, verify it, and suspend
@@ -36,6 +37,10 @@ Fast mode: `scripts/odoo-agent-up.sh <issue> <slug> --fast` creates the branch
 and worktree only, with no database, server, tests or evidence. Changes made
 this way are untested and must be reported as such. Running `up --regular` promotes the issue to a regular instance. A fast-mode guide keeps its
 "Not tested yet" notice.
+
+Every change, fast or regular, passes `scripts/odoo-agent-check.py` before its PR.
+The plan records the target branches and whether the agent may push and open the
+PRs; see `skills/harness-execution/delivery.md`.
 
 The harness never automatically merges PRs. Publishing requires authorization.
 Existing repository rules remain authoritative; this installer does not replace

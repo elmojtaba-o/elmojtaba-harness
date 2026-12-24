@@ -19,7 +19,7 @@ lock_issue
 load_state
 stop_runtime
 if [[ "$KEEP" == yes ]]; then
-  echo "suspended issue $ISSUE; state retained, resume with up $ISSUE $SLUG"
+  echo "suspended issue $ISSUE; state retained, resume with up $ISSUE $SLUG --$MODE"
   exit 0
 fi
 if [[ -d "$WORKTREE" ]]; then

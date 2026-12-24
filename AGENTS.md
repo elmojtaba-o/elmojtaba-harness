@@ -10,5 +10,5 @@ create a fresh empty template; never pass a company database to a test runner.
 
 Preserve the existing no-overwrite installer behavior, retained-state recovery,
 version checks and commit-bound evidence verification. Do not claim an Odoo
-version is supported merely because a mocked test passes. No automatic merging
-or publishing is part of the harness workflow.
+version is supported merely because a mocked test passes. Nothing is merged
+automatically, and nothing is published without the user's yes.

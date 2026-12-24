@@ -1,6 +1,6 @@
 # elmojtaba-harness · Odoo edition
 
-Fast mode is the default. It creates an isolated checkout for static checks. Database testing and evidence require an explicit regular run with `--regular`. See the fast execution steps in `skills/harness-execution/SKILL.md`.
+Fast mode is the default: an isolated checkout and static checks. A change to stored fields, existing data, access rights or accounting entries gets a regular run (`--regular`) with a cloned database, tests and evidence, unless the user asks for fast. The rule is in `skills/elmojtaba-harness/SKILL.md`.
 
 An agent-led workflow for planned GitHub issues in **isolated local Odoo
 instances**. Each issue gets its own Git worktree, database and ports. Passing
@@ -67,6 +67,26 @@ scripts/odoo-agent-down.sh 7 --keep-worktree
 
 The sample spec checks login only. Your feature or bug needs its own assertions.
 
+## Static check and delivery
+
+Before a PR, one command merges the change into its target branch in a temporary
+place and reports what that would break: code Odoo's Python cannot load, undefined
+names, methods defined twice, files Odoo never loads, unknown external ids, models
+without an access rule, a version already taken and migrations that would never run.
+Problems already on the branch are counted, not reported.
+
+```bash
+git fetch origin
+python3 scripts/odoo-agent-check.py check --base origin/main
+python3 scripts/odoo-agent-check.py twin --base origin/UAT --other issue-7-example-fix --other-base origin/main
+python3 scripts/odoo-agent-check.py scan origin/main
+```
+
+`twin` tells whether the same change on a second branch is really the same, and
+`scan` lists what is already wrong. The plan records once which branches the change
+goes to and whether the agent may push and open the PRs when the checks pass.
+[Delivery in full](skills/harness-execution/delivery.md).
+
 ## User guide on every PR
 
 Before recording evidence, the agent writes an end-user guide for the change
@@ -85,7 +105,7 @@ python3 scripts/odoo-agent-guide.py post evidence/issue-7-guide-comment.md --pr 
 Rendering uses the project's Playwright and needs network access to Google
 Fonts. Posting needs an authorized `gh` and the user's approval to publish. A
 fast-mode guide says the change is untested. [The step in full](skills/harness-execution/user-guide.md).
-`up` with the same issue and slug resumes the retained checkout with a fresh DB.
+`up --regular` with the same issue and slug resumes the retained checkout with a fresh DB.
 After review/merge, `down 7` performs final cleanup; it preserves uncommitted or
 unpushed work and never silently escalates to force.
 
