@@ -1,5 +1,6 @@
 """Installer never overwrites existing project files or follows destination links."""
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -32,8 +33,21 @@ class Install(unittest.TestCase):
         self.assertTrue((self.repo / 'skills/harness-execution/delivery.md').exists())
         self.assertTrue((self.repo / 'scripts/odoo-agent-check.py').exists())
         self.assertTrue((self.repo / 'skills/harness-planning/premise.md').exists())
+        self.assertTrue((self.repo / 'skills/harness-planning/saved-plan.md').exists())
+        self.assertTrue((self.repo / 'skills/harness-planning/situation.md').exists())
         self.assertIn('Lauren Tan', (self.repo / 'skills/harness-planning/premise-LICENSE.txt').read_text())
         self.assertTrue((self.repo / 'scripts/odoo-agent-guide-template.html').exists())
+
+    def test_links_between_installed_skills_resolve(self):
+        self.assertEqual(self.run_install().returncode, 0)
+        anchor = lambda title: re.sub(r'[^\w -]', '', title.lower()).strip().replace(' ', '-')
+        for page in (self.repo / 'skills').rglob('*.md'):
+            for file, part in re.findall(r'\]\((?!https?:)([^)#\s]*)(?:#([^)\s]+))?\)', page.read_text()):
+                goal = (page.parent / file) if file else page
+                with self.subTest(page=page.name, link=file, part=part):
+                    self.assertTrue(goal.is_file())
+                    if part:
+                        self.assertIn(part, [anchor(title) for title in re.findall(r'^#+ (.+)$', goal.read_text(), re.M)])
 
     def test_conflicts_abort_before_any_files_are_copied(self):
         (self.repo / 'package.json').write_text('{"name":"existing"}')

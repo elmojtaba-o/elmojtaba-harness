@@ -5,13 +5,24 @@ description: Turn a requested Odoo bug fix or feature into an agreed plan and ac
 
 # Planning
 
+If the issue already has a plan, do not plan it again: go to
+[saved-plan.md](saved-plan.md).
+
+Open your first reply with the request in one sentence: who, on which screen or document,
+gets what today, and what they should get. Requests are often dictated, so a name may be
+garbled. Look up people, modules, projects and screens first, and say how you read them
+("I read 'leaf report' as the leave report"). Ask about a name only when nothing matches,
+or when two matches would lead to different work.
+
 Read the issue and relevant project code. Clarify only decisions that affect
 behavior or scope. For bugs, obtain reproducible steps and expected behavior.
 For features, specify the actors, permissions, normal paths and failure paths.
 
-For a bug, also look for earlier fixes of the same problem in the module's
-history, the closed issues and the merged PRs. When two or more fixes, plans or
-proposals have failed on the same point, follow [premise.md](premise.md) before
+For a bug, first [check the situation](situation.md): the installed version, the other
+long-lived branch, the user on the record, the view. The cause may not be in the code.
+Then look for earlier fixes of the same problem in the module's history, the closed
+issues and the merged PRs. When two or more fixes, plans or proposals have failed on
+the same point, follow [premise.md](premise.md) before
 planning another one: write down what they all assumed, and test that first.
 
 Record:

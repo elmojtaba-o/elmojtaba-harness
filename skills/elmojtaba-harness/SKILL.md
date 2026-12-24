@@ -11,13 +11,14 @@ database, publish company data or authorize deployments.
 
 - For interactive requirements and acceptance criteria, read
   `../harness-planning/SKILL.md`.
-- For an issue with an approved plan, read `../harness-execution/SKILL.md`.
+- For an issue with an approved plan, also one that another session saved on it, read
+  `../harness-execution/SKILL.md`.
 - To verify and resolve findings before handoff, read
   `../harness-review/SKILL.md`.
 
-Every PR the harness opens carries an end-user guide: a PDF committed with the
-module and the same guide as a comment on each PR and on the GitHub issue, if
-any. See `../harness-execution/user-guide.md`.
+Every PR the harness opens carries an end-user guide, unless the agreed plan says no: a
+PDF committed with the module and the same guide as a comment on each PR and on the
+GitHub issue, if any. See `../harness-execution/user-guide.md`.
 
 Every change passes the static checker before its PR, in both modes. Where it goes
 and whether you may publish it is asked once, with the plan. See

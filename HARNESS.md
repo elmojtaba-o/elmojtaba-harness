@@ -16,13 +16,16 @@ The upstream setup guide is https://github.com/elmojtaba-o/elmojtaba-harness.
    config using `scripts/odoo-agent-version.example.sh`. Only 17.0 is tested.
 4. Commit these installed scripts, skills and test scaffold to the branch new
    issue worktrees should use. Set `ODOO_BASE_REF` if it is not `origin/main`.
-5. Plan a GitHub issue with explicit acceptance criteria, then start it with
+5. Plan a GitHub issue with explicit acceptance criteria, or take over the agreed plan
+   it already carries (`skills/harness-planning/saved-plan.md`). For a bug, check the
+   situation first (`skills/harness-planning/situation.md`). Then start it with
    `scripts/odoo-agent-up.sh --regular <issue> <slug> --odoo-version 17`.
 6. Use the printed worktree. Run `npm ci` there and install a Playwright browser,
    or set `ODOO_BROWSER_CHANNEL=chrome` for an installed Chrome. The sample test
    only proves login; add your own behavior tests.
 7. Check the change against its target branch with
-   `scripts/odoo-agent-check.py check --base origin/main`, then write the end-user guide and render its PDF into the module:
+   `scripts/odoo-agent-check.py check --base origin/main`, let an agent that did not
+   write it review it (`skills/harness-review/SKILL.md`), then write the end-user guide and render its PDF into the module:
    `scripts/odoo-agent-guide.py new|check|render` (see
    `skills/harness-execution/user-guide.md`).
 8. Commit code, specs and the guide PDF, record evidence, verify it, and suspend
