@@ -1,8 +1,12 @@
 # Dependencies and licensing
 
 The MIT license applies to this repository's harness code, tests and documents.
-No third-party skill text or implementation is vendored. The workflow skills in
-`skills/` are supplied with this package; external delegation tools are optional.
+The workflow skills in `skills/` are supplied with this package; external
+delegation tools are optional. One third-party text is included: the quoted rule in
+`skills/harness-planning/premise.md` is the skill `principle-attack-the-premise`
+from [pstack-claude](https://github.com/michael-denyer/pstack-claude), MIT
+license, copyright 2026 Lauren Tan and Michael Denyer. Its license is in
+`skills/harness-planning/premise-LICENSE.txt`.
 
 Install dependencies separately under their respective licenses:
 
