@@ -29,6 +29,8 @@ class Install(unittest.TestCase):
         self.assertTrue((self.repo / 'scripts/odoo-agent-version.py').exists())
         self.assertTrue((self.repo / 'skills/elmojtaba-harness/SKILL.md').exists())
         self.assertTrue((self.repo / 'skills/harness-execution/user-guide.md').exists())
+        self.assertTrue((self.repo / 'skills/harness-planning/premise.md').exists())
+        self.assertIn('Lauren Tan', (self.repo / 'skills/harness-planning/premise-LICENSE.txt').read_text())
         self.assertTrue((self.repo / 'scripts/odoo-agent-guide-template.html').exists())
 
     def test_conflicts_abort_before_any_files_are_copied(self):

@@ -8,6 +8,12 @@ description: Turn a requested Odoo bug fix or feature into an agreed plan and ac
 Read the issue and relevant project code. Clarify only decisions that affect
 behavior or scope. For bugs, obtain reproducible steps and expected behavior.
 For features, specify the actors, permissions, normal paths and failure paths.
+
+For a bug, also look for earlier fixes of the same problem in the module's
+history, the closed issues and the merged PRs. When two or more fixes, plans or
+proposals have failed on the same point, follow [premise.md](premise.md) before
+planning another one: write down what they all assumed, and test that first.
+
 Record:
 
 1. What will change and what must remain unchanged.
