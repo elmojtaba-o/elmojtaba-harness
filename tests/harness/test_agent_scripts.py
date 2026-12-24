@@ -163,7 +163,8 @@ class Scripts(unittest.TestCase):
 
     def test_default_resume_is_fast(self):
         self.run_script('up', '7', 'probe', '--regular')
-        self.run_script('down', '7', '--keep-worktree')
+        # Plain up means fast, so the message must name the mode.
+        self.assertIn('resume with up 7 probe --regular', self.run_script('down', '7', '--keep-worktree').stdout)
         self.run_script('up', '7', 'probe')
         self.assertIn('MODE=fast', self.state.read_text())
         self.assertFalse((self.root / 'dbs' / 'fixture_i7').exists())
@@ -188,6 +189,24 @@ class Scripts(unittest.TestCase):
         self.run_script('down', '7', '--force')
         self.assertFalse(self.state.exists())
         self.assertFalse(self.wt.exists())
+
+    def test_second_target_branch_lives_beside_the_first(self):
+        # The recipe in skills/harness-execution/delivery.md for a further branch of the same issue.
+        self.git('branch', 'UAT')
+        self.git('push', '-q', 'origin', 'UAT')
+        (self.repo / 'tracked').write_text('only on main')
+        self.git('-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-qam', 'main moves on')
+        self.git('push', '-q', 'origin', 'main')
+        self.run_script('up', '7', 'example', '--fast')
+        self.assertIn('resume with up 7 example --fast', self.run_script('down', '7', '--keep-worktree').stdout)
+        second = self.root / 'worktrees' / 'uat' / 'issue-7'
+        self.run_script('up', '7', 'uat', '--fast', ODOO_BASE_REF='origin/UAT',
+                        ODOO_AGENT_STATE=str(self.root / 'state-uat'), ODOO_WORKTREE_ROOT=str(second.parent),
+                        ODOO_TEMPLATE_DB='no_uat_template')
+        self.assertEqual((self.wt / 'tracked').read_text(), 'only on main')
+        self.assertEqual((second / 'tracked').read_text(), 'baseline')
+        self.assertIn('BRANCH=issue-7-example', self.state.read_text())
+        self.assertIn('BRANCH=issue-7-uat', (self.root / 'state-uat' / 'issue-7.env').read_text())
 
     def test_partial_creation_failure_cleans_database(self):
         result = self.run_script('up', '7', 'probe', '--regular', ok=False, FAIL_ADMIN='1')

@@ -21,10 +21,14 @@ Record:
 3. Existing-data effects and whether a migration is required.
 4. Expected modules, test fixtures and configured Odoo version.
 5. Explicit exclusions and unresolved decisions.
+6. The mode and its reason (Modes in `../elmojtaba-harness/SKILL.md`).
+7. The branches to deliver to and whether you may publish. Ask this as one
+   question, only for what the request left open
+   (`../harness-execution/delivery.md`).
 
-In fast mode keep the plan short: what changes, what must stay unchanged, and
-numbered acceptance criteria, agreed in the conversation. Record the mode in the
-plan. The criteria are not waived; they are what a later regular run or the
+In fast mode keep the plan short: what changes, what must stay unchanged,
+numbered acceptance criteria, the mode and the delivery, agreed in the
+conversation. The criteria are not waived; they are what a later regular run or the
 human tester checks.
 
 Split large work into independently reviewable issues. Obtain agreement on the

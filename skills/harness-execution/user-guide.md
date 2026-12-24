@@ -58,7 +58,8 @@ python3 $G post evidence/issue-N-guide-comment.md --issue <GitHub issue number>
   or a wide table in the HTML and render again.
 - `comment` links the PDF at the commit that last changed it, which survives
   branch deletion. It refuses an uncommitted PDF or an unpushed commit. Each PR
-  branch gets its own comment file, because its commit differs. `--dry-run`
+  branch gets its own comment file, because its commit differs, and its own render
+  when its module version or its test status differs. `--dry-run`
   builds it with a placeholder link for review; `post` refuses that file.
 - `post` creates the comment, or updates the one it posted before (found by the
   marker line), so a rerun never duplicates it. It checks that `--pr` is a PR
