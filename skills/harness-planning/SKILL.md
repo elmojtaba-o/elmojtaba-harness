@@ -10,7 +10,8 @@ If the issue already has a plan, do not plan it again: go to
 
 Open your first reply with the request in one sentence: who, on which screen or document,
 gets what today, and what they should get. Requests are often dictated, so a name may be
-garbled. Look up people, modules, projects and screens first, and say how you read them
+garbled. Look up people, modules, projects and screens first, starting with the module's
+`doc/screen_map.md` if it has one, and say how you read them
 ("I read 'leaf report' as the leave report"). Ask about a name only when nothing matches,
 or when two matches would lead to different work.
 

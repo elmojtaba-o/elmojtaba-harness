@@ -72,8 +72,20 @@ select_version_profile() {
   BASE_REF="${ODOO_BASE_REF:-origin/main}"
 
 }
+# What `up` asks of the settings. The health check runs these same three functions.
+validate_settings() {
+  [[ "$BASE_PORT" =~ ^[0-9]+$ && "$SLOTS" =~ ^[1-9][0-9]*$ ]] || die 'invalid port configuration'
+  [[ "$BASE_PORT" -ge 1024 && $((BASE_PORT + 2 * SLOTS - 1)) -le 65535 ]] || die 'port range must be within 1024..65535'
+  [[ "$BASE_PORT" -gt 8069 || $((BASE_PORT + 2 * SLOTS - 1)) -lt 8069 ]] || die 'port range must exclude 8069'
+  [[ "$REPO_ROOT" == /* && "$WORKTREE_ROOT" == /* && "$FILESTORE_ROOT" == /* ]] || die 'configure absolute filesystem paths'
+}
+validate_target() {
+  # Run from the harness's own checkout, the default target would be the harness itself.
+  [[ -n "${ODOO_REPO_ROOT:-}" || ! -f "$SCRIPT_DIR/install.py" ]] || die 'set ODOO_REPO_ROOT to the repository with the modules (see odoo-agent-health.py check)'
+}
 validate_runtime_version() {
   local info
+  [[ "$FILESTORE_ROOT" == /* && "${FILESTORE_ROOT##*/}" == filestore ]] || die 'selected profile must use an absolute filestore path ending in /filestore'
   ODOO_VERSION="$(normalize_version "$ODOO_VERSION")"
   if [[ "$ODOO_VERSION" != 17.0 ]]; then
     [[ "$ODOO_ALLOW_UNTESTED" == 1 ]] || die "Odoo $ODOO_VERSION is untested. Explicitly set ODOO_ALLOW_UNTESTED=1 in its profile to try it."

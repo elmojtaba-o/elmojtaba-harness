@@ -227,16 +227,61 @@ scripts/odoo-agent-down.sh 7
 ```
 
 Normal cleanup keeps state and checkout if changes or commits not known to be
-pushed remain. A missing upstream is treated conservatively. Git removal errors
+pushed remain. Pushed means that some remote branch has them, as last fetched; the
+issue's own remote branch may already be deleted. Git removal errors
 are reported, never retried with `--force` automatically. Explicit `--force`
-permits discarding local work; use it only when that is intended. An unmerged
-branch is preserved unless force was explicitly supplied.
+permits discarding local work; use it only when that is intended. A local branch is
+deleted only when a remote branch other than its own has its commits, or with force.
 
 SIGKILL, host power loss and disk failures cannot execute shell cleanup traps.
 If a lock remains, inspect its PID and confirm no operation is alive before
 removing that specific lock directory. Then run `down --keep-worktree` to recover
 recorded resources. If a process no longer matches its saved command, investigate
 rather than killing its PID. Never remove all state files as a reset procedure.
+
+## Health and leftovers
+
+```bash
+python3 scripts/odoo-agent-health.py check
+python3 scripts/odoo-agent-health.py templates --base origin/UAT
+python3 scripts/odoo-agent-health.py leftovers
+```
+
+All three only read; database sessions are opened read-only and no option deletes
+anything. They use the settings of the other scripts and need Python 3.10 or newer.
+
+`check` reports whether this copy of the harness is the newest, whether the target
+repository is set, whether Odoo, PostgreSQL, the template and the ports are ready, how
+the module versions of the template compare with `ODOO_BASE_REF`, and whether the disk
+has room for one copy. The settings, the target and the Odoo runtime are judged by the same
+functions that `up` uses. It contacts the Git remotes of the harness and of the target
+repository and `gh`, nothing else. Exit code 0 means that a regular run can start, 1 that
+something stops it, 2 that it could not look. `templates` ranks the local databases against
+a branch (1: none fits).
+
+`leftovers` covers the configured state folder, those named `.odoo-agent*` beside it and
+in the home folder, the worktrees of the target repository, all databases of the
+configured server and the filestore folder. It names what is larger than 50 MB and counts
+the rest; `--all` names everything. An item is "safe to remove" only when all of this holds:
+
+- Checkout: clean, no unfinished merge, merged into a branch that the remote still has, not
+  used for two days, no program in it, no file that exists only there.
+- Issue record: its checkout is gone, its own branch is merged or gone, and its Odoo and
+  its database are not in use.
+- Database: `up` made it, nobody used it for seven days, no program is connected to it or to
+  a copy beside it, no other record names it, and no issue starts from it.
+
+Everything else is under "Look first" or "Keep" with the reason. `leftovers --commands`
+prints the command for each safe item, with the settings it needs, and leaves running them
+to you. Databases that the harness did not make are listed by the first part of their name
+and never proposed.
+
+It cannot see everything: a commit that no branch has any more, after `reset`, `commit
+--amend` or work on a detached HEAD, goes with the checkout, a database that somebody only read looks unused, and programs of other
+users of the computer are not visible.
+
+Run from the harness's own checkout, `up` now refuses to start while `ODOO_REPO_ROOT` is
+not set, because the issue would be made in the harness itself.
 
 ## Evidence contract
 

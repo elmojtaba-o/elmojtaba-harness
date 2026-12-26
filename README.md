@@ -105,6 +105,25 @@ python3 scripts/odoo-agent-check.py scan origin/main
 goes to and whether the agent may push and open the PRs when the checks pass.
 [Delivery in full](skills/harness-execution/delivery.md).
 
+## Health check, cleanup report and screen maps
+
+```bash
+python3 scripts/odoo-agent-health.py check
+python3 scripts/odoo-agent-health.py templates --base origin/UAT
+python3 scripts/odoo-agent-health.py leftovers
+```
+
+`check` says whether work can start on this computer: settings, Odoo, PostgreSQL, disk,
+ports, whether the harness itself is out of date and whether the template database is
+older than your branch. `templates` finds the local database that fits a branch.
+`leftovers` lists old issue records, databases and checkouts with the reason why each is
+safe to remove or not. None of them changes anything; you decide what goes.
+[Upkeep in full](skills/elmojtaba-harness/upkeep.md).
+
+A module can carry a one-page `doc/screen_map.md`: how to reach its screens, how to test
+them and what usually goes wrong. Agents read it first, and add what a task taught them.
+[Lessons and screen maps](skills/elmojtaba-harness/lessons.md).
+
 ## User guide on every PR
 
 Before recording evidence, the agent writes an end-user guide for the change

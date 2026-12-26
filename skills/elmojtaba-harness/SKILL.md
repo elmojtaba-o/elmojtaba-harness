@@ -1,6 +1,6 @@
 ---
 name: elmojtaba-harness
-description: Plan and execute GitHub issues in isolated local Odoo environments, check changes statically by default, and prepare pull requests for human review. Use when asked to plan an Odoo task, run a planned issue, or work a planned queue with this harness.
+description: Plan and execute GitHub issues in isolated local Odoo environments, check changes statically by default, and prepare pull requests for human review. Use when asked to plan an Odoo task, run a planned issue, work a planned queue, check whether this computer is ready for Odoo work, or clean up old issue databases and checkouts.
 ---
 
 # Elmojtaba Harness
@@ -15,6 +15,8 @@ database, publish company data or authorize deployments.
   `../harness-execution/SKILL.md`.
 - To verify and resolve findings before handoff, read
   `../harness-review/SKILL.md`.
+- To check this computer, or to clean up what old issues left behind, read
+  [upkeep.md](upkeep.md) and nothing else.
 
 Every PR the harness opens carries an end-user guide, unless the agreed plan says no: a
 PDF committed with the module and the same guide as a comment on each PR and on the
@@ -23,6 +25,19 @@ GitHub issue, if any. See `../harness-execution/user-guide.md`.
 Every change passes the static checker before its PR, in both modes. Where it goes
 and whether you may publish it is asked once, with the plan. See
 `../harness-execution/delivery.md`.
+
+## Scripts and upkeep
+
+Run the scripts that came with this text: resolve the real path of this file (its folder
+may be a symlink) and use `../../scripts` from there. Every `scripts/...` in these skills
+means that folder. A target repository can carry its own, older copies with the same
+names; leave those alone.
+
+- Before the first `up` of a session run `odoo-agent-health.py check`. It says whether
+  work can start here and what to fix, and it finds the template for a branch. See
+  [upkeep.md](upkeep.md#health-check).
+- When the module has a `doc/screen_map.md`, read it before looking for its screens. At
+  the end of a task, keep what the next agent needs. See [lessons.md](lessons.md).
 
 ## Modes
 

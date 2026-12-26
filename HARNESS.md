@@ -14,6 +14,7 @@ The upstream setup guide is https://github.com/elmojtaba-o/elmojtaba-harness.
    database as the template: cloning terminates its sessions.
 3. To select installed versions, configure `versions/17.0.sh` beside the user
    config using `scripts/odoo-agent-version.example.sh`. Only 17.0 is tested.
+   `scripts/odoo-agent-health.py check` tells whether the setup is complete.
 4. Commit these installed scripts, skills and test scaffold to the branch new
    issue worktrees should use. Set `ODOO_BASE_REF` if it is not `origin/main`.
 5. Plan a GitHub issue with explicit acceptance criteria, or take over the agreed plan
@@ -45,6 +46,10 @@ this way are untested and must be reported as such. Running `up --regular` promo
 Every change, fast or regular, passes `scripts/odoo-agent-check.py` before its PR.
 The plan records the target branches and whether the agent may push and open the
 PRs; see `skills/harness-execution/delivery.md`.
+
+`scripts/odoo-agent-health.py leftovers` lists old issue records, databases and
+checkouts; it removes nothing (`skills/elmojtaba-harness/upkeep.md`). What a task taught
+goes into the module's `doc/screen_map.md` (`skills/elmojtaba-harness/lessons.md`).
 
 The harness never automatically merges PRs. Publishing requires authorization.
 Existing repository rules remain authoritative; this installer does not replace
