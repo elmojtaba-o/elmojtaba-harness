@@ -35,6 +35,8 @@ class Install(unittest.TestCase):
         self.assertTrue((self.repo / 'skills/harness-planning/premise.md').exists())
         self.assertTrue((self.repo / 'skills/harness-planning/saved-plan.md').exists())
         self.assertTrue((self.repo / 'skills/harness-planning/situation.md').exists())
+        self.assertTrue((self.repo / 'skills/harness-planning/full-plan.md').exists())
+        self.assertTrue((self.repo / 'skills/harness-planning/checklists.md').exists())
         self.assertIn('Lauren Tan', (self.repo / 'skills/harness-planning/premise-LICENSE.txt').read_text())
         self.assertTrue((self.repo / 'scripts/odoo-agent-guide-template.html').exists())
 

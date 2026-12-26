@@ -25,6 +25,26 @@ issues and the merged PRs. When two or more fixes, plans or proposals have faile
 the same point, follow [premise.md](premise.md) before
 planning another one: write down what they all assumed, and test that first.
 
+## Small fix or full plan
+
+Decide this after the first look at the code and say it in one line with the reason. It
+is not the mode: a fast change can need a full plan, and a small fix a regular run.
+
+- **Small fix:** one behaviour goes back to what it was meant to do, or one label, text or
+  layout changes, wherever it stands, and nobody has to decide a new rule. It gets the
+  short plan below: no checklists, no source for each statement, no fresh reader.
+- **Full plan:** everything else. That is a feature, and also a fix that adds a stored
+  field, state, approval step, job or message, changes who may see or do something,
+  changes how amounts, quantities or entries come out for cases that are right today,
+  corrects existing records, or removes something. Follow [full-plan.md](full-plan.md).
+
+The user's word decides here too: "keep the plan short" or "plan this properly". "Quick"
+or "fast" alone sets the mode, not the size of the plan. When a
+small fix turns out to need something from the second list, say so and go on with a full
+plan. An investigation gets neither: it ends in an answer.
+
+## Every plan
+
 Record:
 
 1. What will change and what must remain unchanged.
@@ -35,12 +55,13 @@ Record:
 6. The mode and its reason (Modes in `../elmojtaba-harness/SKILL.md`).
 7. The branches to deliver to and whether you may publish. Ask this as one
    question, only for what the request left open
-   (`../harness-execution/delivery.md`).
+   ([the question](../harness-execution/delivery.md#the-question)).
 
-In fast mode keep the plan short: what changes, what must stay unchanged,
+For a small fix keep the plan short: what changes, what must stay unchanged,
 numbered acceptance criteria, the mode and the delivery, agreed in the
-conversation. The criteria are not waived; they are what a later regular run or the
-human tester checks.
+conversation, for a bug also the situation; add another point only when it holds something.
+It can stand in your first reply. In fast mode
+the criteria are not waived; they are what a later regular run or the human tester checks.
 
 Split large work into independently reviewable issues. Obtain agreement on the
 plan before starting implementation. With permission to update GitHub, place the

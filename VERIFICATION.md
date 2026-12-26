@@ -63,6 +63,31 @@ What was unclear in the texts was corrected afterwards; only the review was trie
 The agents were not blind: a list of notes in their context named the three past bugs in
 one line each. Taking a real issue through `up` and the label change was not tried.
 
+## Full plan and short plan
+
+On 2026-12-26 fresh agents planned four requests by these texts, read-only, on a private
+Odoo 17 repository. Nothing was built, and no user answered their questions.
+
+| Request | Result |
+| --- | --- |
+| A feature: a reminder, a refusal after a limit and an exception | Full plan: checklists, a source for each statement, 17 tagged criteria, five decisions left to the user. It was about three pages long |
+| "Quick fix": show a restricted tab to more people | Full plan, because it changes who may see something. It also found that the server accepts what the screen restricts |
+| A misspelled button label | Short plan; the new files were not opened |
+| A message shown too early | Short plan; the new files were not opened |
+
+A fifth agent got the reader's brief and a shortened copy of the first plan with seven
+planted faults: three false statements about today, a missing part of the request, an
+addition nobody asked for, a vague rule and a vague criterion. It found all seven, and
+gaps that were not planted.
+
+Limits: one run for each case, on one repository, by one model. The faults were planted by
+the author of the texts. The two full plans and the misspelled label were tried before
+the last corrections of the texts, the reader's brief and the early message after them; the full
+plan was not tried again. The planners wrote the reader's brief but did not start a reader
+themselves, so the whole sequence up to a user's agreement was not tried. The Odoo
+behaviour in the checklists was partly compared with the 17.0 Community source and partly
+comes from experience; it was not run.
+
 ## User guide PDF
 
 PDF printing needs Chromium and Google Fonts, so CI checks the renderer's syntax
