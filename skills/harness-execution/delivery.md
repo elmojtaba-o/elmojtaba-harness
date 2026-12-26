@@ -40,14 +40,12 @@ solution. Say what is wrong first. Moving from fast to regular is not such a cas
 
 ## Commands
 
-`odoo-agent-check.py` is in the target repository's `scripts/` when the harness
-is installed there. If it is not, use the harness checkout this skill comes from:
-resolve this file's real path (the skill folder may be a symlink) and take
-`../../scripts/odoo-agent-check.py` from its folder. Run it from the issue
+`odoo-agent-check.py` is in the `scripts` folder that came with this skill
+([which one](../elmojtaba-harness/SKILL.md#scripts-and-upkeep)). Run it from the issue
 worktree. It reads only; it never changes the repository or a database.
 
 ```bash
-C=scripts/odoo-agent-check.py      # or the harness checkout's copy
+C=<scripts of this skill>/odoo-agent-check.py
 git fetch origin
 python3 $C check --base origin/main
 python3 $C twin --base origin/UAT --other issue-7-example-fix --other-base origin/main
@@ -84,6 +82,7 @@ module.
    scripts/odoo-agent-up.sh 7 uat --fast
    ```
 
+   `odoo-agent-health.py templates --base origin/UAT` names the database that fits.
    Keep these variables set for every later `up`, `down`, evidence and guide command
    on this branch. Without them the command acts on the first branch's instance. A
    version profile clears `ODOO_TEMPLATE_DB`; there, run `odoo-agent-template.sh set
@@ -101,8 +100,8 @@ module.
    - The changes differ, or the files already differed between the branches: explain
      each in the PR body. If the first branch had a regular run, run this one too
      (`up 7 uat --regular`), and check that the printed database is a copy of this
-     branch's template. If there is no such template, do not borrow the other
-     branch's: leave this PR unpublished and ask.
+     branch's template. If `templates` says that none fits, do not borrow the other
+     branch's: leave this PR unpublished and ask, naming the modules that differ.
 4. **Push and open the PRs**, each based directly on its target branch: a PR based
    on another PR's branch is closed when that branch is deleted.
 5. **Post the guide** on each PR ([user guide step](user-guide.md)). Set the version

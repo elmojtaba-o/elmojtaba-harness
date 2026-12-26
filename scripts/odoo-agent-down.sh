@@ -24,10 +24,9 @@ if [[ "$KEEP" == yes ]]; then
 fi
 if [[ -d "$WORKTREE" ]]; then
   DIRTY="$(git -C "$WORKTREE" status --porcelain)"
-  # Missing upstream is unknown, not proof that every commit has been pushed.
-  UPSTREAM="$(git -C "$WORKTREE" rev-parse --verify '@{upstream}' 2>/dev/null || true)"
-  UNPUSHED=unknown
-  if [[ -n "$UPSTREAM" ]]; then UNPUSHED="$(git -C "$WORKTREE" rev-list "${UPSTREAM}..HEAD")"; fi
+  # Commits that no remote branch has, as last fetched. The issue's own remote branch is
+  # often deleted after the merge, so its absence says nothing. Without a remote all are unpushed.
+  UNPUSHED="$(git -C "$WORKTREE" rev-list HEAD --not --remotes)"
   if [[ "$FORCE" != yes && ( -n "$DIRTY" || -n "$UNPUSHED" ) ]]; then
     echo 'checkout has changes or commits not known to be pushed; retained with state'
     exit 0
@@ -43,7 +42,10 @@ if git -C "$REPO_ROOT" show-ref --verify --quiet "refs/heads/$BRANCH"; then
   if [[ "$FORCE" == yes ]]; then
     git -C "$REPO_ROOT" branch -D "$BRANCH"
   else
-    git -C "$REPO_ROOT" branch -d "$BRANCH" || echo "unmerged branch retained: $BRANCH"
+    # Git calls a branch merged when only its own remote branch has the commits, and that one
+    # may be gone from the server. Delete it here only when another remote branch has them too.
+    KEPT_BY="$(git -C "$REPO_ROOT" for-each-ref --contains "$BRANCH" --format='%(refname:lstrip=3)' refs/remotes | grep -vxF "$BRANCH" || true)"
+    if [[ -n "$KEPT_BY" ]]; then git -C "$REPO_ROOT" branch -D "$BRANCH"; else echo "unmerged branch retained: $BRANCH"; fi
   fi
 fi
 rm -f "$STATE_FILE"

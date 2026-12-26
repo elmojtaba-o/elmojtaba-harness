@@ -92,6 +92,24 @@ python3 scripts/odoo-agent-check.py scan origin/main
 الموجودة من قبل. تُسجَّل في الخطة مرة واحدة الفروع المستهدفة، وهل يُسمح للوكيل برفع الفروع وفتح طلبات
 الدمج بعد نجاح الفحص. [تفاصيل التسليم](skills/harness-execution/delivery.md)
 
+## فحص الجاهزية وتقرير التنظيف وخرائط الشاشات
+
+```bash
+python3 scripts/odoo-agent-health.py check
+python3 scripts/odoo-agent-health.py templates --base origin/UAT
+python3 scripts/odoo-agent-health.py leftovers
+```
+
+يبيّن `check` هل يمكن بدء العمل على هذا الجهاز: الإعدادات وOdoo وPostgreSQL ومساحة القرص
+والمنافذ، وهل توجد نسخة أحدث من الحزمة، وهل قاعدة القالب أقدم من فرعك. ويجد `templates`
+القاعدة المحلية الأنسب لفرع معيّن. ويعرض `leftovers` سجلات المهام القديمة وقواعد البيانات
+ونسخ العمل مع سبب كون كل منها آمن الحذف أو لا. لا يغيّر أي منها شيئًا، والقرار لك.
+[التفاصيل](skills/elmojtaba-harness/upkeep.md)
+
+يمكن أن تحمل كل وحدة صفحة واحدة `doc/screen_map.md` تشرح طريق الوصول إلى شاشاتها وكيفية
+اختبارها وما يتعطل عادة. يقرؤها الوكيل أولًا، ويضيف إليها ما تعلّمه من المهمة.
+[الدروس وخرائط الشاشات](skills/elmojtaba-harness/lessons.md)
+
 ## دليل المستخدم مع كل طلب دمج
 
 قبل تسجيل دليل النجاح يكتب الوكيل دليلًا للمستخدم النهائي من قالب ثابت (صفحة

@@ -10,7 +10,7 @@ notice-copy change was additionally checked with its full four-test suite.
 
 ## Automated regression coverage
 
-The harness suite contains 76 tests using actual shell scripts and Git worktrees
+The harness suite contains 93 tests using actual shell scripts and Git worktrees
 with fake database, Odoo, HTTP, video and `gh` commands. Coverage includes:
 
 - Keep/resume/final cleanup, failure recovery and readiness failure.
@@ -26,6 +26,10 @@ with fake database, Odoo, HTTP, video and `gh` commands. Coverage includes:
   could not run never passing, an untouched repository, and the comparison of a
   change on two branches.
 - A second target branch of an issue beside the first, with its own state.
+- Health check and leftovers: `check` refuses every setting that `up` refuses, a template
+  that does not fit a branch, nothing on the disk or in a database changed by the reports,
+  each kind of checkout, record and database that must not be called safe, and the printed
+  commands run for real against the fakes: only the safe things disappear.
 
 The installer suite contains five tests for repeatable installation, conflict
 preflight, existing instructions, destination links/non-directory parents, and links
@@ -110,3 +114,25 @@ the repository's Actions page for actual run status.
 
 Recordings and runtime logs are retained locally by the operator, not published
 in this repository. See SETUP.md for the opt-in integration command.
+
+## Health check, leftovers and screen maps
+
+On 2026-12-26 the three reports ran, read-only, on one computer that had been in use for
+months: about 350 issue records in several state folders, some 50 checkouts and 130
+databases. `check` found real problems there (a template with 47 modules older than the
+branch, old copies of the scripts, locks of dead scripts). The settings of two other
+repositories were tried too. Nothing was removed: the printed commands ran only in the
+tests, never against real databases.
+
+| Trial | Result |
+| --- | --- |
+| A fresh agent was asked to free disk space by the text | It stopped before removing anything. The report had called a database safe that another session had made by hand and used a minute later. The rules for databases were written anew |
+| A reviewer tried to make a printed command lose something | It succeeded in about ten ways, among them the same issue number in another state folder, a database on another server and a remote branch deleted without a merge. It also found seven settings with which `check` said yes and `up` stopped. All were corrected, and nearly all are tests now |
+| Three screen maps for a private repository were checked by a second agent, statement by statement | Of about 180 statements none was the opposite of the truth, and about 20 missed a condition. They were corrected |
+
+Limits: macOS and PostgreSQL 18 only for the real runs; the tests also run on Linux in CI.
+The reviewer's attacks were replayed against the corrected version and one still loses
+something: a commit that no branch has, which SETUP.md names. No second reviewer and no fresh
+agent tried that version.
+The screens in the maps were not opened in a browser. Nobody has worked by the lessons step
+yet.

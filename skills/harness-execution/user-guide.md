@@ -27,15 +27,13 @@ issue the work came from.
 
 ## Commands
 
-`odoo-agent-guide.py` is in the target repository's `scripts/` when the harness
-is installed there. If it is not, use the harness checkout this skill comes from:
-resolve this file's real path (the skill folder may be a symlink) and take
-`../../scripts/odoo-agent-guide.py` from its folder. Run every command from the
+`odoo-agent-guide.py` is in the `scripts` folder that came with this skill
+([which one](../elmojtaba-harness/SKILL.md#scripts-and-upkeep)). Run every command from the
 issue worktree, after `npm ci` there; rendering needs Playwright's Chromium (or
 `ODOO_BROWSER_CHANNEL`) and network access to Google Fonts.
 
 ```bash
-G=scripts/odoo-agent-guide.py      # or the harness checkout's copy
+G=<scripts of this skill>/odoo-agent-guide.py
 python3 $G new    N evidence/issue-N-guide.html
 python3 $G check  N evidence/issue-N-guide.html
 python3 $G render N evidence/issue-N-guide.html <module>/doc/guides/issue-N-guide.pdf

@@ -16,6 +16,9 @@ asked for it, settle it by the Modes section of
 [delivery question](delivery.md#the-question) now, then start. If only the permission
 to publish is missing, do not stop for it: prepare everything and ask at the end.
 
+Before the first `up` of the session run
+[the health check](../elmojtaba-harness/upkeep.md#health-check).
+
 ## Regular mode
 
 1. Run `scripts/odoo-agent-up.sh <issue> <slug> --regular --odoo-version <configured-version>`.
@@ -78,6 +81,9 @@ Follow this instead of the regular steps when the task is in fast mode (see
 
 To move to regular, run `up <issue> <slug> --regular` and continue from step 2
 of the regular flow.
+
+In both modes, end with [the lessons step](../elmojtaba-harness/lessons.md#at-the-end-of-a-task).
+What belongs in the module's screen map goes into the issue branch before its last commit.
 
 When the plan leaves a consequential question unanswered, stop that issue,
 explain the gap, clean up its runtime and send the issue back

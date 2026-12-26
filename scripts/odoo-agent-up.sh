@@ -24,11 +24,8 @@ done
 ISSUE="${POSITIONAL[0]}"; SLUG="${POSITIONAL[1]}"
 validate_issue "$ISSUE"
 [[ "$SLUG" =~ ^[a-z0-9][a-z0-9-]*$ ]] || die 'slug must be lowercase kebab-case'
-[[ "$BASE_PORT" =~ ^[0-9]+$ && "$SLOTS" =~ ^[1-9][0-9]*$ ]] || die 'invalid port configuration'
-[[ "$BASE_PORT" -ge 1024 && $((BASE_PORT + 2 * SLOTS - 1)) -le 65535 ]] || die 'port range must be within 1024..65535'
-[[ "$BASE_PORT" -gt 8069 || $((BASE_PORT + 2 * SLOTS - 1)) -lt 8069 ]] || die 'port range must exclude 8069'
 for tool in git psql createdb dropdb lsof curl ps python3; do command -v "$tool" >/dev/null || die "missing dependency: $tool"; done
-[[ "$REPO_ROOT" == /* && "$WORKTREE_ROOT" == /* && "$FILESTORE_ROOT" == /* ]] || die 'configure absolute filesystem paths'
+validate_settings
 STATE_FILE="${STATE_ROOT}/issue-${ISSUE}.env"
 lock_issue
 RESUMING=no
@@ -44,6 +41,7 @@ if [[ -f "$STATE_FILE" ]]; then
   [[ "$(git -C "$WORKTREE" branch --show-current)" == "$BRANCH" ]] || die 'retained worktree branch changed'
   RESUMING=yes
 else
+  validate_target
   select_version_profile "${SELECTED_VERSION:-${ODOO_VERSION:-17.0}}"
   STATE_FORMAT=2
   ODOO_RUNTIME_VERSION=''; TEMPLATE_VERSION=''; GEVENT_OPTION=''
@@ -63,7 +61,6 @@ else
   PID=''; PHASE=creating; DB_CREATED=no; FS_CREATED=no; STARTED=''; MODE=regular
 fi
 # Probes only: no worktree, database, filestore or process has been created yet.
-[[ "$FILESTORE_ROOT" == /* && "${FILESTORE_ROOT##*/}" == filestore ]] || die 'selected profile must use an absolute filestore path ending in /filestore'
 validate_runtime_version
 if [[ "$RESUMING" == yes && "$SAVED_RUNTIME_VERSION" != "$ODOO_RUNTIME_VERSION" ]]; then
   die "retained runtime changed from $SAVED_RUNTIME_VERSION to $ODOO_RUNTIME_VERSION"
