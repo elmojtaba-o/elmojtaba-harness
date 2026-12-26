@@ -24,6 +24,12 @@ merges a pull request. Publication requires the user's authorization.
   session, the agent checks that it is ready, builds from it, asks only for what is
   missing, and takes the `planned` label off when the work starts.
   [Saved plans](skills/harness-planning/saved-plan.md).
+- **A larger change gets a full plan, a small fix a short one.** For a feature the agent
+  goes through a checklist for that type of change, gives a source for every statement
+  about how the system works today, and writes criteria for the normal case, the refused
+  case, old records and what must stay unchanged. An agent that did not hear the
+  conversation then looks for guesses and wrong facts before you agree.
+  [Which is which](skills/harness-planning/SKILL.md) · [Full plan](skills/harness-planning/full-plan.md).
 - **A bug report is checked before the code.** The agent first rules out an
   installed version that differs from the code, a fix that exists on the other long-lived branch, a record that
   belongs to an archived or duplicate user, and a view that hides the field.

@@ -17,7 +17,8 @@ The upstream setup guide is https://github.com/elmojtaba-o/elmojtaba-harness.
 4. Commit these installed scripts, skills and test scaffold to the branch new
    issue worktrees should use. Set `ODOO_BASE_REF` if it is not `origin/main`.
 5. Plan a GitHub issue with explicit acceptance criteria, or take over the agreed plan
-   it already carries (`skills/harness-planning/saved-plan.md`). For a bug, check the
+   it already carries (`skills/harness-planning/saved-plan.md`). A feature or larger change
+   gets the full plan (`skills/harness-planning/full-plan.md`), a small fix a short one. For a bug, check the
    situation first (`skills/harness-planning/situation.md`). Then start it with
    `scripts/odoo-agent-up.sh --regular <issue> <slug> --odoo-version 17`.
 6. Use the printed worktree. Run `npm ci` there and install a Playwright browser,
