@@ -12,8 +12,8 @@ First find out which server the person means and which branch it runs.
 | **4. Another view hides the field** | Every view that inherits the same form: a `replace`, `invisible`, `groups` or a higher priority, in the code and, for views edited on the server, by query C | Plan the change on the view that wins, or the removal of the edited one |
 
 Always do 1 and 2 as far as Git shows them. When they do not explain the report, do 3 when
-somebody does not see, receive or get to approve something, and 4 when something is not
-shown on a screen.
+somebody does not see, receive or get to approve something, and 4 when a screen does not
+show something, or shows what it should not.
 
 ```bash
 B=origin/main; O=origin/UAT; M=example_module      # B: the branch that server runs, O: the other one
@@ -44,7 +44,9 @@ the server. Without a database shell, the user finds archived accounts under
 A check is the cause only when it also explains why others do not have the problem. Then
 stop, tell the user the cause with the output that shows it, and plan what the last column
 says instead of a new fix. A mistake that is plain in the branch itself, such as a name
-that does not exist, needs no question about the server.
+that does not exist, needs no question about the server, but only when it also explains what
+the person saw. When by the code they could not have seen it, say so, ask which server and
+for a screenshot, and do not promise that correcting the mistake solves the report.
 
 Write the result into the plan, also what nobody could check, and people by role or id:
 
