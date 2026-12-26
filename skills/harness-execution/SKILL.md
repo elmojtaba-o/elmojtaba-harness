@@ -5,10 +5,13 @@ description: Execute an approved Odoo issue plan in an isolated worktree with st
 
 # Execution
 
-Read the approved plan and target repository rules. A `planned` label alone is
-not a substitute for an approved plan. Do not expand scope silently.
+Read the approved plan and target repository rules. For a GitHub issue, check its plan
+and take it over by [saved-plan.md](../harness-planning/saved-plan.md): a `planned`
+label alone is not an approved plan. Take that label off once `up` has made the
+worktree. Do not expand scope silently.
 
-Take the mode from the plan. If it has none, settle it by the Modes section of
+Take the mode from the plan. If it has none, or a saved plan says "fast" and not who
+asked for it, settle it by the Modes section of
 `../elmojtaba-harness/SKILL.md`. If it does not say where the change goes, ask the
 [delivery question](delivery.md#the-question) now, then start. If only the permission
 to publish is missing, do not stop for it: prepare everything and ask at the end.
@@ -66,9 +69,9 @@ Follow this instead of the regular steps when the task is in fast mode (see
 4. Write the end-user guide by [the user guide step](user-guide.md). `new` keeps
    its "Not tested yet" notice; rendering needs `npm ci` in the worktree, not a
    database.
-5. Commit the change and the guide PDF on the issue branch. Read the fast section
-   of `../harness-review/SKILL.md`, then follow the [delivery steps](delivery.md#steps)
-   for every branch in the plan. Publish only if authorized; each PR body must
+5. Commit the change and the guide PDF on the issue branch. Review by
+   `../harness-review/SKILL.md`, with a reviewer who did not write the change. Then
+   follow the [delivery steps](delivery.md#steps) for every branch in the plan. Publish only if authorized; each PR body must
    begin with "Fast mode: not tested in a database" and list what was checked
    statically and what a tester should try first. Then post the guide comment.
 6. Run `scripts/odoo-agent-down.sh <issue> --keep-worktree`.
@@ -77,6 +80,6 @@ To move to regular, run `up <issue> <slug> --regular` and continue from step 2
 of the regular flow.
 
 When the plan leaves a consequential question unanswered, stop that issue,
-explain the gap and clean up its runtime. With GitHub write authorization, replace
-`planned` with `needs-planning`. An explicitly authorized queue can continue to
-another planned issue. Report failures, missing reviews and usage limits honestly.
+explain the gap, clean up its runtime and send the issue back
+([the label](../harness-planning/saved-plan.md#the-label)). An explicitly authorized
+queue can continue to another planned issue. Report failures, missing reviews and usage limits honestly.

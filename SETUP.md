@@ -161,7 +161,8 @@ instance. Do not hand-edit a version field to bypass that check.
 Create GitHub labels `planned` and `needs-planning` if missing. In a planning
 session, agree on reproduction steps, acceptance criteria and scope, then label
 the issue `planned`. Start the execution session with “Work the queue” or
-“Start issue N”. The agent follows the pipeline skill.
+“Start issue N”. The agent follows the pipeline skill, and takes the label off when
+the work starts (`skills/harness-planning/saved-plan.md`).
 
 The local lifecycle is:
 

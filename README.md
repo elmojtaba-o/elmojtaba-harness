@@ -20,6 +20,18 @@ it does not download Odoo, migrate databases or port addons. See the
 An unresolved requirement returns to planning. The workflow never automatically
 merges a pull request. Publication requires the user's authorization.
 
+- **A plan is made once.** When the issue already carries an agreed plan from another
+  session, the agent checks that it is ready, builds from it, asks only for what is
+  missing, and takes the `planned` label off when the work starts.
+  [Saved plans](skills/harness-planning/saved-plan.md).
+- **A bug report is checked before the code.** The agent first rules out an
+  installed version that differs from the code, a fix that exists on the other long-lived branch, a record that
+  belongs to an archived or duplicate user, and a view that hides the field.
+  [The checks](skills/harness-planning/situation.md).
+- **The reviewer did not write the code.** They prove the one fact that makes the change
+  safe, and a finding counts only with its real output.
+  [Review](skills/harness-review/SKILL.md).
+
 ## Install in your addon repository
 
 ```bash

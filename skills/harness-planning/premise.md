@@ -22,8 +22,8 @@ test by reading and asking. Planning never starts a runtime.
 1. **Collect the failures.** Find the earlier fixes, plans and refusals in the
    closed issues, the merged PRs and the module's history. Read what each changed.
 2. **Make sure they failed.** A fix that is only on another branch, was lost in a
-   merge, or whose module was not upgraded on that server has not failed. Then
-   plan its delivery, not another fix. Ask which version is installed there.
+   merge, or whose module was not upgraded on that server has not failed
+   ([checks 1 and 2](situation.md)). Then plan its delivery, not another fix.
 3. **Write the premise** in one sentence that can be wrong: "The date is wrong
    because the print converts the time zone."
 4. **Find the observation.** Write what you would see if the premise is true, and
